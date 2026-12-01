@@ -1,0 +1,15 @@
+# preprocessing/build_manifest.py
+torch
+numpy
+pandas
+pyarrow
+muq
+transformers==4.46.3   # muq와 호환되는 버전으로 고정
+static-ffmpeg          # mp3 디코딩용 ffmpeg
+
+# experiments/vocal_detection 노트북 전용
+librosa
+scikit-learn
+matplotlib
+essentia-tensorflow
+demucs
