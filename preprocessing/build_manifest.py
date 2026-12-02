@@ -1,4 +1,4 @@
-"""보컬 필터링 + Track/Segment Manifest 생성 (`experiments/vocal_detection/음원 보컬 검출 실험.ipynb` 7장에서 고른 방법).
+"""보컬 곡 필터링 → Track Manifest 생성 (`experiments/vocal_detection/음원 보컬 검출 실험.ipynb` 7장에서 고른 방법).
 
 설계: `audio_preprocessing_manifest.md`
   1. 메타데이터 필터: 보컬 관련 태그(VOCAL_TAGS)가 있는 곡은 오디오를 보지 않고 제외
@@ -8,9 +8,9 @@
 
 출력 (--out 아래):
   manifests/tracks.parquet     곡 단위: 경로, 길이, 태그, 보컬 점수 최댓값·연속 시간, is_instrumental, 제외 이유
-  manifests/segments.parquet   Instrumental 곡만: 10초 구간 (길이·stride 10초, 끝의 10초 미만은 버림)
-  embeddings/muqmulan_10s.parquet  segments의 MuQ-MuLan 512차원 임베딩 (검출 때 계산한 것을 그대로 저장)
   vocal_scores/{track_id}.npz  곡별 창 시작 시각·보컬 점수·임베딩 (임계값을 바꿀 때 --rejudge로 재추론 없이 다시 판정)
+
+구간 분할·임베딩·BE 묶음 생성은 이 스크립트의 범위가 아니다 (분할 코드가 is_instrumental 곡을 받아서 처리).
 
 사용 예 (레포 루트에서):
   python preprocessing/build_manifest.py --prefix 00/ --limit 5          # 5곡만 시험
@@ -34,7 +34,7 @@ VOCAL_TAGS = {'instrument---voice', 'instrument---choir', 'genre---choir', 'genr
 TEXTS = ['vocals, singing voice', 'instrumental background music']
 THRESHOLD = 0.0554        # experiments/vocal_detection 노트북 7장: MUSDB train Youden 임계값 (MuQ 텍스트)
 SR = 24000                # MuQ-MuLan 입력 샘플링 레이트
-SEG = 10.0                # 구간 길이 = stride (초)
+SEG = 10.0                # 보컬 검출 창 길이 = stride (초). 재생용 구간 분할과는 무관
 
 # 실행 옵션 설정 
 def parse_args():
@@ -159,7 +159,7 @@ def write_parquet(df, path):
 # 모든 함수를 연결하는 파이프라인
 def main():
     args = parse_args()
-    score_dir, man_dir, emb_dir = args.out / 'vocal_scores', args.out / 'manifests', args.out / 'embeddings'
+    score_dir, man_dir = args.out / 'vocal_scores', args.out / 'manifests'
     score_dir.mkdir(parents=True, exist_ok=True)
     tracks = read_tracks(args.tsv, args.audio_root, args.prefix)
     if args.limit:
@@ -200,24 +200,11 @@ def main():
     tdf = pd.DataFrame(rows)
     write_parquet(tdf, man_dir / 'tracks.parquet')
 
-    # 3) Segment Manifest + 임베딩 (Instrumental 곡만, 10초 구간·stride 10초, 끝의 10초 미만 버림)
-    segs, embs = [], []
-    for r in tdf[tdf.is_instrumental].itertuples():
-        npz = np.load(score_dir / f'{r.track_id}.npz')
-        for k, st in enumerate(npz['starts']):
-            if st % SEG != 0 or st + SEG > r.duration_sec + 1e-6:
-                continue                               # 끝에 맞춘 창(검출 전용)은 구간에서 뺀다
-            sid = f'{r.track_id}_{int(round(st / SEG)):04d}'   # {track_id}_{start_sec/10}: 0000=0초, 0001=10초
-            segs.append(dict(segment_id=sid, track_id=r.track_id, start_sec=float(st), end_sec=float(st + SEG)))
-            embs.append(dict(segment_id=sid, track_id=r.track_id, embedding=npz['emb'][k].tolist()))
-    write_parquet(pd.DataFrame(segs, columns=['segment_id', 'track_id', 'start_sec', 'end_sec']), man_dir / 'segments.parquet')
-    write_parquet(pd.DataFrame(embs, columns=['segment_id', 'track_id', 'embedding']), emb_dir / 'muqmulan_10s.parquet')
-
     reason = tdf['filter_reason'].value_counts().to_dict()
     kept = tdf[tdf.is_instrumental]
     print(f"완료: {len(tdf)}곡 중 Instrumental {len(kept)}곡 ({kept.duration_sec.sum() / 3600:.1f}시간) | "
-          f"제외: 메타데이터 {reason.get('metadata', 0)}곡, 오디오 {reason.get('audio', 0)}곡 | 구간 {len(segs)}개")
-    print(f'→ {man_dir / "tracks.parquet"}, {man_dir / "segments.parquet"}, {emb_dir / "muqmulan_10s.parquet"}')
+          f"제외: 메타데이터 {reason.get('metadata', 0)}곡, 오디오 {reason.get('audio', 0)}곡")
+    print(f'→ {man_dir / "tracks.parquet"}')
 
 
 if __name__ == '__main__':
