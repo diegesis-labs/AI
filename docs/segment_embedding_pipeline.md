@@ -19,21 +19,28 @@ MuQ-MuLan의 음악-텍스트 공통 공간에 표현하는 대표 임베딩을 
 
 ## 3. 개발 데이터 범위
 
-첫 구현에서는 MTG-Jamendo `raw30s` 데이터 중 경로가 `00/`으로 시작하는 약
-500곡을 사용한다.
+첫 구현에서는 MTG-Jamendo `raw_30s` 데이터 중 경로가 `00/`으로 시작하는
+586곡을 사용한다.
 
 - 약 30초 길이의 음원 발췌본이다.
 - 이번 개발 단계에서는 보컬 필터링을 적용하지 않는다.
 - 최종 파이프라인에서는 보컬이 없는 곡만 입력받을 예정이다.
 - 데이터 범위는 YAML 설정으로 바꿀 수 있어야 한다.
-- 실제 TSV 파일명과 열 구조는 데이터를 받은 뒤 확인하여 확정한다.
+- 메타데이터 파일은 `raw_30s.tsv`이며 전체 55,701행 중 `00/` 586행을 선택한다.
+- 고정 열은 `TRACK_ID`, `ARTIST_ID`, `ALBUM_ID`, `PATH`, `DURATION`, `TAGS`다.
+  태그가 여러 개인 행은 여섯 번째 열 이후에도 탭 구분 태그가 이어지므로 모두 보존한다.
+- TSV의 `DURATION`은 카탈로그의 원곡 길이다. 약 30초 발췌 파일의 실제 길이는
+  오디오 헤더에서 별도로 읽어 두 값을 혼동하지 않는다.
 
 실제 데이터와 생성물은 모두 저장소의 `data/` 아래에 두며 Git에는 포함하지 않는다.
 
 ```text
 data/
-├── meta/                         # MTG 메타데이터
+├── downloads/                    # 검증 전 원본 배포 아카이브
+├── meta/                         # MTG 메타데이터와 공식 checksum
 ├── raw/audio/00/                 # 개발용 원본 음원
+├── models/                       # 프로젝트 로컬 모델 캐시
+├── work/allinone/                # All-In-One 임시 작업 경로
 ├── cache/allinone/               # 트랙별 All-In-One 재시작 캐시
 ├── cache/embeddings/             # 트랙별 임베딩 재시작 캐시
 ├── manifests/segments.parquet    # 최종 구간 manifest
@@ -76,6 +83,11 @@ manifest에 기록하고, 추론할 때 필요한 구간만 메모리에서 읽�
 - 공개 추론 API만 어댑터 뒤에서 사용한다.
 - 구현체를 교체해도 나머지 파이프라인이 바뀌지 않도록 경계를 분리한다.
 - 소량의 실제 음원으로 출력 구조와 구간 결과를 검증한다.
+
+현재 의존성은 `openmirlab/all-in-one-infer`의
+`c83bc00800fe5e6edf568ace427fd35587d7d567` commit에 고정한다. Python 3.12에서
+설치와 import를 확인했다. 이 구현의 All-In-One과 Demucs 실행 장치는 CPU 또는
+CUDA이며 MPS는 사용하지 않는다.
 
 ### 5.2 구간 레이블
 
@@ -160,8 +172,9 @@ MuQ-MuLan은 각 내부 창의 임베딩을 L2 정규화한 뒤 구간 단위로
 
 ## 7. 출력
 
-CSV 대신 Parquet을 사용한다. 임베딩은 가능하면
-`fixed_size_list<float32>[512]`로 저장한다.
+CSV 대신 Parquet을 사용한다. 임베딩은
+`fixed_size_list<float32>[512]`로 저장한다. 자료형과 nullable 여부의 기준 정의는
+[`schemas.py`](../src/diegesis_ai/music/schemas.py)에 둔다.
 
 ### 7.1 `segments.parquet`
 
@@ -180,6 +193,7 @@ CSV 대신 Parquet을 사용한다. 임베딩은 가능하면
 한 행은 한 구간의 대표 임베딩을 나타낸다. 최소한 다음 정보를 포함한다.
 
 - `track_id`, `segment_id`
+- 실제 임베딩에 사용한 구간 시작·종료 시각
 - 512차원 임베딩과 정규화 전 norm
 - 모델 ID, 모델 revision, 패키지 버전
 - 샘플링 레이트, dtype, 내부 창 정책과 창 수
@@ -187,7 +201,8 @@ CSV 대신 Parquet을 사용한다. 임베딩은 가능하면
 - 추론 성공 여부와 오류 메시지
 - 설정 hash와 코드 Git commit
 
-상세 필드와 자료형은 구현 시 코드의 스키마 정의와 함께 확정하고 문서화한다.
+실패하거나 유효하지 않은 구간도 행을 남기되 `embedding`은 null로 두고
+`inference_status`와 `error_message`에 원인을 기록한다.
 
 ## 8. 재시작과 캐시
 
@@ -201,6 +216,8 @@ data/cache/embeddings/<track_id>.parquet
 - All-In-One 원본 결과는 공식 출력과 같은 JSON으로 보존한다.
 - 임베딩 중간 결과는 트랙별 Parquet으로 보존한다.
 - 정상 완료된 캐시는 기본적으로 재사용한다.
+- 캐시에는 입력 파일 크기·수정 시각, 모델, 구현 revision, 장치와 구간 경계를
+  기록한다. 현재 입력이나 설정과 다르면 재사용하지 않고 명시적으로 중단한다.
 - 덮어쓰기는 명시적인 설정이 있을 때만 허용한다.
 - 임시 파일에 먼저 기록하고 성공한 뒤 최종 파일로 교체한다.
 - 전체 처리가 끝나면 트랙별 결과를 최종 Parquet으로 병합한다.
@@ -225,6 +242,24 @@ All-In-One 호환 구현은 CPU와 CUDA를 사용하며 MPS를 지원하지 않�
 
 Colab을 사용하더라도 파이프라인 로직은 노트북에 작성하지 않는다. 노트북은 환경
 설치, 데이터 경로 연결, main 실행과 결과 저장만 담당한다.
+
+### 9.1 실행 명령
+
+```bash
+uv sync --locked
+
+# All-In-One만 1곡 검증
+uv run python main.py --stage segment --limit 1
+
+# 기존 segments.parquet을 이용해 MuQ-MuLan만 1곡 검증
+uv run python main.py --stage embed --limit 1
+
+# 설정에 선택된 전체 범위를 순서대로 실행
+uv run python main.py --stage all
+```
+
+특정 곡은 `--track-id track_0001100`처럼 선택한다. 기본 설정은 기존 정상 캐시를
+재사용한다. 의도적으로 다시 계산할 때만 YAML의 `output.overwrite`를 `true`로 바꾼다.
 
 ## 10. 검증 기준
 
@@ -251,9 +286,8 @@ Colab을 사용하더라도 파이프라인 로직은 노트북에 작성하지 
 - 서비스 API와 배포
 - 상업용 모델 라이선스 검토
 
-## 12. 데이터 확인 후 확정할 사항
+## 12. 실제 실행 후 확정할 사항
 
-- 실제 MTG 메타데이터 파일명과 열 구조
-- 트랙 ID와 오디오 상대 경로 규칙
 - 실제 구간 길이 분포와 10초 미만 구간 비율
 - 로컬 CPU 실측 속도와 Colab CUDA 사용 여부
+- MuQ-MuLan 전체 모델의 MPS 연산 호환성과 메모리 사용량
