@@ -10,11 +10,13 @@ def test_load_project_config() -> None:
 
     assert config.data.metadata_path == Path("data/meta/raw_30s.tsv")
     assert config.data.path_prefix == "00/"
+    assert config.data.source_is_excerpt is True
     assert config.segmentation.model == "harmonix-all"
     assert config.segmentation.work_dir == Path("data/work/allinone")
     assert "start" in config.segmentation.include_labels
     assert "end" in config.segmentation.include_labels
     assert config.embedding.windowing == "model_native"
+    assert config.embedding.internal_window_sec == 10.0
     assert config.embedding.model_cache_dir == Path("data/models/muq-mulan")
 
 
@@ -23,4 +25,16 @@ def test_config_rejects_missing_sections(tmp_path: Path) -> None:
     config_path.write_text("data: {}\n", encoding="utf-8")
 
     with pytest.raises(ValueError, match="root.segmentation"):
+        load_config(config_path)
+
+
+def test_config_rejects_quoted_boolean(tmp_path: Path) -> None:
+    config_text = Path("configs/segment_embedding.yaml").read_text(encoding="utf-8")
+    config_path = tmp_path / "invalid.yaml"
+    config_path.write_text(
+        config_text.replace("overwrite: false", 'overwrite: "false"'),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(TypeError, match="output.overwrite"):
         load_config(config_path)

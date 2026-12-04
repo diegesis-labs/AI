@@ -2,6 +2,7 @@ data:
   metadata_path: data/meta/raw_30s.tsv
   audio_root: data/raw/audio
   path_prefix: "00/"
+  source_is_excerpt: true
   filter_instrumental: false
 
 segmentation:
@@ -29,6 +30,7 @@ embedding:
   model_cache_dir: data/models/muq-mulan
   device: mps
   sample_rate: 24000
+  internal_window_sec: 10.0
   dtype: float32
   windowing: model_native
   short_segment_policy: model_native

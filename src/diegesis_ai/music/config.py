@@ -14,6 +14,7 @@ class DataConfig:
     metadata_path: Path
     audio_root: Path
     path_prefix: str
+    source_is_excerpt: bool
     filter_instrumental: bool
 
 
@@ -35,6 +36,7 @@ class EmbeddingConfig:
     model_cache_dir: Path
     device: str
     sample_rate: int
+    internal_window_sec: float
     dtype: str
     windowing: str
     short_segment_policy: str
@@ -72,6 +74,13 @@ def _section(document: dict[str, Any], name: str) -> dict[str, Any]:
     return value
 
 
+def _required_bool(mapping: dict[str, Any], key: str, section: str) -> bool:
+    value = _required(mapping, key, section)
+    if not isinstance(value, bool):
+        raise TypeError(f"Config value must be a boolean: {section}.{key}")
+    return value
+
+
 def load_config(path: Path | str) -> PipelineConfig:
     """Load and validate the pipeline YAML without resolving paths against the machine."""
 
@@ -98,7 +107,8 @@ def load_config(path: Path | str) -> PipelineConfig:
             metadata_path=Path(_required(data, "metadata_path", "data")),
             audio_root=Path(_required(data, "audio_root", "data")),
             path_prefix=str(_required(data, "path_prefix", "data")),
-            filter_instrumental=bool(_required(data, "filter_instrumental", "data")),
+            source_is_excerpt=_required_bool(data, "source_is_excerpt", "data"),
+            filter_instrumental=_required_bool(data, "filter_instrumental", "data"),
         ),
         segmentation=SegmentationConfig(
             implementation=str(_required(segmentation, "implementation", "segmentation")),
@@ -117,6 +127,7 @@ def load_config(path: Path | str) -> PipelineConfig:
             model_cache_dir=Path(_required(embedding, "model_cache_dir", "embedding")),
             device=str(_required(embedding, "device", "embedding")),
             sample_rate=int(_required(embedding, "sample_rate", "embedding")),
+            internal_window_sec=float(_required(embedding, "internal_window_sec", "embedding")),
             dtype=str(_required(embedding, "dtype", "embedding")),
             windowing=str(_required(embedding, "windowing", "embedding")),
             short_segment_policy=str(_required(embedding, "short_segment_policy", "embedding")),
@@ -127,6 +138,6 @@ def load_config(path: Path | str) -> PipelineConfig:
             embedding_cache_dir=Path(_required(output, "embedding_cache_dir", "output")),
             segments_path=Path(_required(output, "segments_path", "output")),
             embeddings_path=Path(_required(output, "embeddings_path", "output")),
-            overwrite=bool(_required(output, "overwrite", "output")),
+            overwrite=_required_bool(output, "overwrite", "output"),
         ),
     )

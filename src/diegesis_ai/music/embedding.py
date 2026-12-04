@@ -63,6 +63,7 @@ class MuQMuLanEmbedder:
         model_cache_dir: Path | str,
         device: str,
         sample_rate: int,
+        internal_window_sec: float,
     ) -> Self:
         if device == "mps" and not torch.backends.mps.is_available():
             raise RuntimeError("MPS was requested but is not available")
@@ -87,6 +88,12 @@ class MuQMuLanEmbedder:
                 f"Configured sample rate {sample_rate} does not match model rate "
                 f"{model_sample_rate}"
             )
+        model_window_sec = float(model.clip_secs)
+        if model_window_sec != internal_window_sec:
+            raise ValueError(
+                f"Configured internal window {internal_window_sec} does not match model window "
+                f"{model_window_sec}"
+            )
 
         return cls(
             model,
@@ -94,7 +101,7 @@ class MuQMuLanEmbedder:
             model_revision=model_revision,
             device=device,
             sample_rate=sample_rate,
-            internal_window_sec=float(model.clip_secs),
+            internal_window_sec=model_window_sec,
         )
 
     def embed(self, waveform: torch.Tensor) -> SegmentEmbedding:
@@ -128,6 +135,13 @@ class MuQMuLanEmbedder:
             input_num_samples=waveform.numel(),
             n_internal_windows=n_internal_windows,
         )
+
+    def close(self) -> None:
+        self.model.to("cpu")
+        if self.device == "mps" and torch.backends.mps.is_available():
+            torch.mps.empty_cache()
+        if self.device == "cuda" and torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
 
 def load_audio_interval(
@@ -179,6 +193,8 @@ def build_embedding_row(
     run_id: str,
     track_id: str,
     segment_id: str,
+    segment_start_sec: float,
+    segment_end_sec: float,
     segment_duration_sec: float,
     result: SegmentEmbedding,
     source_sample_rate: int,
@@ -200,6 +216,8 @@ def build_embedding_row(
         "run_id": run_id,
         "track_id": track_id,
         "segment_id": segment_id,
+        "segment_start_sec": segment_start_sec,
+        "segment_end_sec": segment_end_sec,
         "embedding": embedding_value(result.values),
         "embedding_dim": EMBEDDING_DIM,
         "embedding_dtype": "float32",
@@ -220,6 +238,63 @@ def build_embedding_row(
         "device": device,
         "inference_status": "success",
         "error_message": None,
+        "config_hash": config_hash,
+        "git_commit": git_commit,
+        "created_at": created_at,
+    }
+
+
+def build_embedding_error_row(
+    *,
+    run_id: str,
+    track_id: str,
+    segment_id: str,
+    segment_start_sec: float,
+    segment_end_sec: float,
+    segment_duration_sec: float,
+    source_sample_rate: int | None,
+    model_id: str,
+    model_revision: str,
+    model_dtype: str,
+    sample_rate: int,
+    internal_window_sec: float,
+    internal_window_policy: str,
+    device: str,
+    inference_status: str,
+    error_message: str,
+    config_hash: str,
+    git_commit: str,
+    created_at: datetime,
+) -> dict[str, object]:
+    """Create a traceable row when a segment is invalid or inference fails."""
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "run_id": run_id,
+        "track_id": track_id,
+        "segment_id": segment_id,
+        "segment_start_sec": segment_start_sec,
+        "segment_end_sec": segment_end_sec,
+        "embedding": None,
+        "embedding_dim": EMBEDDING_DIM,
+        "embedding_dtype": "float32",
+        "embedding_normalization": "l2",
+        "embedding_norm_before_l2": None,
+        "model_id": model_id,
+        "model_revision": model_revision,
+        "muq_version": MUQ_VERSION,
+        "model_dtype": model_dtype,
+        "audio_decode_backend": AUDIO_DECODE_BACKEND,
+        "source_sample_rate": source_sample_rate,
+        "sample_rate": sample_rate,
+        "input_num_samples": 0,
+        "internal_window_sec": internal_window_sec,
+        "internal_window_policy": internal_window_policy,
+        "n_internal_windows": None,
+        "segment_duration_sec": segment_duration_sec,
+        "device": device,
+        "inference_status": inference_status,
+        "error_message": error_message,
         "config_hash": config_hash,
         "git_commit": git_commit,
         "created_at": created_at,

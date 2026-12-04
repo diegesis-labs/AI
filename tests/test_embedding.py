@@ -9,6 +9,7 @@ import torch
 
 from diegesis_ai.music.embedding import (
     MuQMuLanEmbedder,
+    build_embedding_error_row,
     build_embedding_row,
     load_audio_interval,
 )
@@ -74,6 +75,8 @@ def test_build_embedding_row_records_model_native_metadata() -> None:
         run_id="run-1",
         track_id="track-1",
         segment_id="track-1:segment:0000",
+        segment_start_sec=0.0,
+        segment_end_sec=1.0,
         segment_duration_sec=1.0,
         result=result,
         source_sample_rate=48_000,
@@ -93,4 +96,31 @@ def test_build_embedding_row_records_model_native_metadata() -> None:
     assert row["embedding_normalization"] == "l2"
     assert row["n_internal_windows"] == 1
     assert row["inference_status"] == "success"
+    assert pa.Table.from_pylist([row], schema=SEGMENT_EMBEDDINGS_SCHEMA).num_rows == 1
+
+
+def test_embedding_error_row_conforms_to_schema() -> None:
+    row = build_embedding_error_row(
+        run_id="run-1",
+        track_id="track-1",
+        segment_id="track-1:segment:0000",
+        segment_start_sec=0.0,
+        segment_end_sec=0.0,
+        segment_duration_sec=0.0,
+        source_sample_rate=None,
+        model_id="model",
+        model_revision="revision",
+        model_dtype="float32",
+        sample_rate=24_000,
+        internal_window_sec=10.0,
+        internal_window_policy="model_native",
+        device="cpu",
+        inference_status="skipped_invalid_segment",
+        error_message="non_positive_duration",
+        config_hash="hash",
+        git_commit="commit",
+        created_at=datetime(2026, 12, 5, tzinfo=UTC),
+    )
+
+    assert row["embedding"] is None
     assert pa.Table.from_pylist([row], schema=SEGMENT_EMBEDDINGS_SCHEMA).num_rows == 1
