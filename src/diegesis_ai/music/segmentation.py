@@ -228,6 +228,14 @@ def build_segment_rows(
                 messages.append("non_positive_duration")
             if segment.end > audio_duration_sec:
                 messages.append("end_after_audio")
+            if index > 0:
+                previous = analysis.segments[index - 1]
+                if segment.start < previous.start:
+                    messages.append("out_of_order")
+                if segment.start < previous.end:
+                    messages.append("overlap_with_previous")
+                elif segment.start > previous.end:
+                    messages.append("gap_after_previous")
         if segment.label not in allowed_labels:
             messages.append("unsupported_label")
 

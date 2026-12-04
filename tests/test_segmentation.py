@@ -121,3 +121,36 @@ def test_build_segment_rows_marks_invalid_boundaries_without_clamping() -> None:
     assert row["boundary_adjustment"] is None
     assert row["validation_status"] == "invalid"
     assert row["validation_message"] == "end_after_audio,unsupported_label"
+
+
+def test_build_segment_rows_marks_gaps_without_moving_boundaries() -> None:
+    analysis = StructureAnalysis(
+        path=_analysis().path,
+        bpm=None,
+        beats=(),
+        downbeats=(),
+        beat_positions=(),
+        segments=(
+            StructureSegment(start=0.0, end=5.0, label="start"),
+            StructureSegment(start=6.0, end=10.0, label="end"),
+        ),
+    )
+
+    rows = build_segment_rows(
+        track=_track(),
+        analysis=analysis,
+        audio_duration_sec=30.0,
+        run_id="run-1",
+        source_path_prefix="00/",
+        source_is_excerpt=True,
+        allowed_labels=("start", "end"),
+        boundary_policy="validate_only",
+        model="harmonix-all",
+        implementation="allin1_infer",
+        implementation_revision="revision",
+        device="cpu",
+        created_at=datetime(2026, 12, 5, tzinfo=UTC),
+    )
+
+    assert rows[1]["start_sec"] == 6.0
+    assert rows[1]["validation_message"] == "gap_after_previous"
