@@ -6,6 +6,7 @@ import pytest
 
 from diegesis_ai.music.schemas import (
     EMBEDDING_DIM,
+    SEGMENT_EMBEDDINGS_SCHEMA,
     SEGMENTS_SCHEMA,
     embedding_value,
     segment_id,
@@ -66,3 +67,7 @@ def test_write_segments_parquet_with_explicit_schema(tmp_path: Path) -> None:
     table = pq.read_table(output)
     assert table.schema == SEGMENTS_SCHEMA
     assert table.to_pylist()[0]["segment_id"] == "track_1:segment:0000"
+
+
+def test_embedding_schema_uses_fixed_512_value_list() -> None:
+    assert SEGMENT_EMBEDDINGS_SCHEMA.field("embedding").type.list_size == EMBEDDING_DIM

@@ -32,6 +32,7 @@ class SegmentationConfig:
 class EmbeddingConfig:
     model_id: str
     model_revision: str
+    model_cache_dir: Path
     device: str
     sample_rate: int
     dtype: str
@@ -113,6 +114,7 @@ def load_config(path: Path | str) -> PipelineConfig:
         embedding=EmbeddingConfig(
             model_id=str(_required(embedding, "model_id", "embedding")),
             model_revision=str(_required(embedding, "model_revision", "embedding")),
+            model_cache_dir=Path(_required(embedding, "model_cache_dir", "embedding")),
             device=str(_required(embedding, "device", "embedding")),
             sample_rate=int(_required(embedding, "sample_rate", "embedding")),
             dtype=str(_required(embedding, "dtype", "embedding")),

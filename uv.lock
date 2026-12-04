@@ -299,6 +299,8 @@ dependencies = [
     { name = "pyarrow" },
     { name = "pyyaml" },
     { name = "soundfile" },
+    { name = "torch" },
+    { name = "torchaudio" },
 ]
 
 [package.dev-dependencies]
@@ -314,6 +316,8 @@ requires-dist = [
     { name = "pyarrow" },
     { name = "pyyaml" },
     { name = "soundfile" },
+    { name = "torch" },
+    { name = "torchaudio" },
 ]
 
 [package.metadata.requires-dev]

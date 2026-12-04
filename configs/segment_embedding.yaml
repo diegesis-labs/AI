@@ -26,6 +26,7 @@ segmentation:
 embedding:
   model_id: OpenMuQ/MuQ-MuLan-large
   model_revision: 2e01c796b71dca71b45251384c04cd7b237c9020
+  model_cache_dir: data/models/muq-mulan
   device: mps
   sample_rate: 24000
   dtype: float32

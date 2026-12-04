@@ -14,6 +14,8 @@ dependencies = [
   "pyarrow",
   "pyyaml",
   "soundfile",
+  "torch",
+  "torchaudio",
 ]
 
 [dependency-groups]

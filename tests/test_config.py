@@ -15,6 +15,7 @@ def test_load_project_config() -> None:
     assert "start" in config.segmentation.include_labels
     assert "end" in config.segmentation.include_labels
     assert config.embedding.windowing == "model_native"
+    assert config.embedding.model_cache_dir == Path("data/models/muq-mulan")
 
 
 def test_config_rejects_missing_sections(tmp_path: Path) -> None:
