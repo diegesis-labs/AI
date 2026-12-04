@@ -1,5 +1,5 @@
 data:
-  metadata_path: data/meta/raw30s.tsv
+  metadata_path: data/meta/raw_30s.tsv
   audio_root: data/raw/audio
   path_prefix: "00/"
   filter_instrumental: false
