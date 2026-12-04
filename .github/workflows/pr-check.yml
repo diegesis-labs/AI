@@ -1,0 +1,31 @@
+name: PR checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  repository-check:
+    name: repository-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Check changed lines
+        run: git diff --check HEAD^1 HEAD
+
+      - name: Check for tracked local files
+        shell: bash
+        run: |
+          tracked_data="$(git ls-files -- data/)"
+          tracked_env="$(git ls-files -- ':(glob)**/.env' ':(glob)**/.env.*' ':(exclude,glob)**/.env.example')"
+          if [[ -n "$tracked_data" || -n "$tracked_env" ]]; then
+            printf 'Remove tracked local data or environment files:\n%s\n%s\n' "$tracked_data" "$tracked_env"
+            exit 1
+          fi
