@@ -20,8 +20,10 @@ class DataConfig:
 @dataclass(frozen=True)
 class SegmentationConfig:
     implementation: str
+    implementation_revision: str
     model: str
     device: str
+    work_dir: Path
     boundary_policy: str
     include_labels: tuple[str, ...]
 
@@ -99,8 +101,12 @@ def load_config(path: Path | str) -> PipelineConfig:
         ),
         segmentation=SegmentationConfig(
             implementation=str(_required(segmentation, "implementation", "segmentation")),
+            implementation_revision=str(
+                _required(segmentation, "implementation_revision", "segmentation")
+            ),
             model=str(_required(segmentation, "model", "segmentation")),
             device=str(_required(segmentation, "device", "segmentation")),
+            work_dir=Path(_required(segmentation, "work_dir", "segmentation")),
             boundary_policy=str(_required(segmentation, "boundary_policy", "segmentation")),
             include_labels=tuple(include_labels),
         ),

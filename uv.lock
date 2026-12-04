@@ -298,6 +298,7 @@ dependencies = [
     { name = "muq" },
     { name = "pyarrow" },
     { name = "pyyaml" },
+    { name = "soundfile" },
 ]
 
 [package.dev-dependencies]
@@ -312,6 +313,7 @@ requires-dist = [
     { name = "muq", specifier = "==0.1.0" },
     { name = "pyarrow" },
     { name = "pyyaml" },
+    { name = "soundfile" },
 ]
 
 [package.metadata.requires-dev]

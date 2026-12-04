@@ -6,8 +6,10 @@ data:
 
 segmentation:
   implementation: allin1_infer
+  implementation_revision: c83bc00800fe5e6edf568ace427fd35587d7d567
   model: harmonix-all
   device: cpu
+  work_dir: data/work/allinone
   boundary_policy: validate_only
   include_labels:
     - start

@@ -21,7 +21,7 @@ def test_load_tracks_filters_prefix_and_preserves_all_tags(tmp_path: Path) -> No
     assert track.track_id == "track_1"
     assert track.relative_audio_path == PurePosixPath("00/1.mp3")
     assert track.audio_path == tmp_path / "audio/00/1.mp3"
-    assert track.duration_sec == 30.5
+    assert track.catalog_duration_sec == 30.5
     assert track.tags == ("genre---rock", "instrument---guitar")
 
 

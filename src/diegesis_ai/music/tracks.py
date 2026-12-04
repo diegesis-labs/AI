@@ -16,7 +16,7 @@ class TrackRecord:
     album_id: str
     relative_audio_path: PurePosixPath
     audio_path: Path
-    duration_sec: float
+    catalog_duration_sec: float
     tags: tuple[str, ...]
 
 
@@ -66,7 +66,7 @@ def load_mtg_tracks(
                     album_id=row[2],
                     relative_audio_path=relative_path,
                     audio_path=root.joinpath(*relative_path.parts),
-                    duration_sec=duration_sec,
+                    catalog_duration_sec=duration_sec,
                     tags=tuple(tag for tag in row[5:] if tag),
                 )
             )

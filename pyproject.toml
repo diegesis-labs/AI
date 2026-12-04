@@ -13,6 +13,7 @@ dependencies = [
   "muq==0.1.0",
   "pyarrow",
   "pyyaml",
+  "soundfile",
 ]
 
 [dependency-groups]

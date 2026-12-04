@@ -11,6 +11,7 @@ def test_load_project_config() -> None:
     assert config.data.metadata_path == Path("data/meta/raw_30s.tsv")
     assert config.data.path_prefix == "00/"
     assert config.segmentation.model == "harmonix-all"
+    assert config.segmentation.work_dir == Path("data/work/allinone")
     assert "start" in config.segmentation.include_labels
     assert "end" in config.segmentation.include_labels
     assert config.embedding.windowing == "model_native"
