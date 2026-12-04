@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "diegesis-ai"
+version = "0.1.0"
+description = "AI pipelines for music structure analysis and text-music recommendation"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "all-in-one-infer @ git+https://github.com/openmirlab/all-in-one-infer.git@c83bc00800fe5e6edf568ace427fd35587d7d567",
+  "muq==0.1.0",
+  "pyarrow",
+  "pyyaml",
+]
+
+[dependency-groups]
+dev = [
+  "pytest",
+  "ruff",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/diegesis_ai"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

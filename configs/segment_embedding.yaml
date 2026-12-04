@@ -1,0 +1,39 @@
+data:
+  metadata_path: data/meta/raw30s.tsv
+  audio_root: data/raw/audio
+  path_prefix: "00/"
+  filter_instrumental: false
+
+segmentation:
+  implementation: allin1_infer
+  model: harmonix-all
+  device: cpu
+  boundary_policy: validate_only
+  include_labels:
+    - start
+    - end
+    - intro
+    - outro
+    - break
+    - bridge
+    - inst
+    - solo
+    - verse
+    - chorus
+
+embedding:
+  model_id: OpenMuQ/MuQ-MuLan-large
+  model_revision: 2e01c796b71dca71b45251384c04cd7b237c9020
+  device: mps
+  sample_rate: 24000
+  dtype: float32
+  windowing: model_native
+  short_segment_policy: model_native
+  output_normalization: l2
+
+output:
+  allinone_cache_dir: data/cache/allinone
+  embedding_cache_dir: data/cache/embeddings
+  segments_path: data/manifests/segments.parquet
+  embeddings_path: data/embeddings/segment_embeddings.parquet
+  overwrite: false

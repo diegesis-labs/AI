@@ -1,0 +1,40 @@
+# Virtual environments
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local data, caches, and generated artifacts
+data/*
+!data/.gitkeep
+
+# Accidental default outputs from All-In-One
+struct/
+demix/
+spec/
+viz/
+sonif/
+
+# Model weights
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Logs and OS files
+*.log
+.DS_Store
+
+# Notebook runtime files
+.ipynb_checkpoints/
