@@ -23,7 +23,7 @@ jobs:
       - name: Check for tracked local files
         shell: bash
         run: |
-          tracked_data="$(git ls-files -- data/)"
+          tracked_data="$(git ls-files -- data/ ':(top,literal,exclude)data/.gitkeep')"
           tracked_env="$(git ls-files -- ':(glob)**/.env' ':(glob)**/.env.*' ':(exclude,glob)**/.env.example')"
           if [[ -n "$tracked_data" || -n "$tracked_env" ]]; then
             printf 'Remove tracked local data or environment files:\n%s\n%s\n' "$tracked_data" "$tracked_env"
