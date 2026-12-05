@@ -242,6 +242,9 @@ data/cache/embeddings/<track_id>.parquet
 
 - Python 소스 코드로 구현한다.
 - Python 3.12와 `uv`로 환경 및 잠금 파일을 관리한다.
+- 저장소가 iCloud Drive 아래에 있으므로 가상환경 실체는 동기화 제외 이름인
+  `.venv.nosync`에 두고 `.venv` 심볼릭 링크로 접근한다. 패키지 파일의 iCloud
+  충돌 사본 생성을 방지하기 위한 로컬 실행 환경 규칙이다.
 - 루트에서 하나의 main entry point로 실행한다.
 - 데이터, 모델, 장치, 출력 경로는 YAML로 설정한다.
 - 자동 장치 fallback은 사용하지 않고 실제 실행 장치를 기록한다.
