@@ -76,6 +76,7 @@ def test_build_segment_rows_preserves_model_boundaries() -> None:
         source_is_excerpt=True,
         allowed_labels=("start", "end"),
         boundary_policy="validate_only",
+        boundary_tolerance_sec=0.01,
         model="harmonix-all",
         implementation="allin1_infer",
         implementation_revision="revision",
@@ -110,6 +111,7 @@ def test_build_segment_rows_marks_invalid_boundaries_without_clamping() -> None:
         source_is_excerpt=True,
         allowed_labels=("start", "end"),
         boundary_policy="validate_only",
+        boundary_tolerance_sec=0.01,
         model="harmonix-all",
         implementation="allin1_infer",
         implementation_revision="revision",
@@ -145,6 +147,7 @@ def test_build_segment_rows_marks_gaps_without_moving_boundaries() -> None:
         source_is_excerpt=True,
         allowed_labels=("start", "end"),
         boundary_policy="validate_only",
+        boundary_tolerance_sec=0.01,
         model="harmonix-all",
         implementation="allin1_infer",
         implementation_revision="revision",
@@ -154,3 +157,41 @@ def test_build_segment_rows_marks_gaps_without_moving_boundaries() -> None:
 
     assert rows[1]["start_sec"] == 6.0
     assert rows[1]["validation_message"] == "gap_after_previous"
+
+
+def test_build_segment_rows_clamps_only_small_last_end_overrun() -> None:
+    analysis = StructureAnalysis(
+        path=_analysis().path,
+        bpm=None,
+        beats=(),
+        downbeats=(),
+        beat_positions=(),
+        segments=(
+            StructureSegment(start=0.0, end=20.0, label="start"),
+            StructureSegment(start=20.0, end=30.006, label="end"),
+        ),
+    )
+
+    row = build_segment_rows(
+        track=_track(),
+        analysis=analysis,
+        audio_duration_sec=30.0,
+        run_id="run-1",
+        source_path_prefix="00/",
+        source_is_excerpt=False,
+        allowed_labels=("start", "end"),
+        boundary_policy="clamp_last_end_to_audio",
+        boundary_tolerance_sec=0.01,
+        model="harmonix-all",
+        implementation="allin1_infer",
+        implementation_revision="revision",
+        device="cpu",
+        created_at=datetime(2026, 12, 5, tzinfo=UTC),
+    )[1]
+
+    assert row["raw_end_sec"] == 30.006
+    assert row["end_sec"] == 30.0
+    assert row["duration_sec"] == 10.0
+    assert row["boundary_adjustment"] == "clamp_end_to_audio_duration"
+    assert row["validation_status"] == "valid"
+    assert row["validation_message"] is None

@@ -26,6 +26,7 @@ class SegmentationConfig:
     device: str
     work_dir: Path
     boundary_policy: str
+    boundary_tolerance_sec: float
     include_labels: tuple[str, ...]
 
 
@@ -119,6 +120,9 @@ def load_config(path: Path | str) -> PipelineConfig:
             device=str(_required(segmentation, "device", "segmentation")),
             work_dir=Path(_required(segmentation, "work_dir", "segmentation")),
             boundary_policy=str(_required(segmentation, "boundary_policy", "segmentation")),
+            boundary_tolerance_sec=float(
+                _required(segmentation, "boundary_tolerance_sec", "segmentation")
+            ),
             include_labels=tuple(include_labels),
         ),
         embedding=EmbeddingConfig(

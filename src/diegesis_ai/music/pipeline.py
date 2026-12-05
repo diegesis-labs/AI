@@ -140,8 +140,11 @@ def run_segmentation(
 ) -> list[dict[str, object]]:
     """Analyze uncached tracks and assemble the complete segment manifest."""
 
-    if config.segmentation.boundary_policy != "validate_only":
-        raise ValueError("Only the agreed validate_only boundary policy is implemented")
+    if config.segmentation.boundary_policy not in {
+        "validate_only",
+        "clamp_last_end_to_audio",
+    }:
+        raise ValueError(f"Unsupported boundary policy: {config.segmentation.boundary_policy}")
     ensure_audio_files_exist(tracks)
 
     rows: list[dict[str, object]] = []
@@ -180,6 +183,7 @@ def run_segmentation(
                     source_is_excerpt=config.data.source_is_excerpt,
                     allowed_labels=config.segmentation.include_labels,
                     boundary_policy=config.segmentation.boundary_policy,
+                    boundary_tolerance_sec=config.segmentation.boundary_tolerance_sec,
                     model=config.segmentation.model,
                     implementation=config.segmentation.implementation,
                     implementation_revision=config.segmentation.implementation_revision,

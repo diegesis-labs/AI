@@ -13,6 +13,8 @@ def test_load_project_config() -> None:
     assert config.data.source_is_excerpt is False
     assert config.segmentation.model == "harmonix-all"
     assert config.segmentation.work_dir == Path("data/work/allinone")
+    assert config.segmentation.boundary_policy == "clamp_last_end_to_audio"
+    assert config.segmentation.boundary_tolerance_sec == 0.01
     assert "start" in config.segmentation.include_labels
     assert "end" in config.segmentation.include_labels
     assert config.embedding.windowing == "model_native"

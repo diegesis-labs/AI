@@ -205,6 +205,7 @@ def build_segment_rows(
     source_is_excerpt: bool,
     allowed_labels: tuple[str, ...],
     boundary_policy: str,
+    boundary_tolerance_sec: float,
     model: str,
     implementation: str,
     implementation_revision: str,
@@ -213,20 +214,34 @@ def build_segment_rows(
 ) -> list[dict[str, object]]:
     """Create manifest rows while preserving model-native boundaries unchanged."""
 
-    if boundary_policy != "validate_only":
+    if boundary_policy not in {"validate_only", "clamp_last_end_to_audio"}:
         raise ValueError(f"Unsupported boundary policy: {boundary_policy}")
+    if boundary_tolerance_sec < 0:
+        raise ValueError("boundary_tolerance_sec must be non-negative")
 
     rows: list[dict[str, object]] = []
     for index, segment in enumerate(analysis.segments):
         messages: list[str] = []
+        end_sec = segment.end
+        boundary_adjustment: str | None = None
+        is_last_segment = index == len(analysis.segments) - 1
+        end_overrun_sec = segment.end - audio_duration_sec
+        if (
+            boundary_policy == "clamp_last_end_to_audio"
+            and is_last_segment
+            and 0 < end_overrun_sec <= boundary_tolerance_sec
+        ):
+            end_sec = audio_duration_sec
+            boundary_adjustment = "clamp_end_to_audio_duration"
+
         if not math.isfinite(segment.start) or not math.isfinite(segment.end):
             messages.append("boundary_not_finite")
         else:
             if segment.start < 0:
                 messages.append("start_before_audio")
-            if segment.end <= segment.start:
+            if end_sec <= segment.start:
                 messages.append("non_positive_duration")
-            if segment.end > audio_duration_sec:
+            if segment.end > audio_duration_sec and boundary_adjustment is None:
                 messages.append("end_after_audio")
             if index > 0:
                 previous = analysis.segments[index - 1]
@@ -259,10 +274,10 @@ def build_segment_rows(
                 "raw_end_sec": segment.end,
                 "raw_label": segment.label,
                 "start_sec": segment.start,
-                "end_sec": segment.end,
-                "duration_sec": segment.end - segment.start,
+                "end_sec": end_sec,
+                "duration_sec": end_sec - segment.start,
                 "label": segment.label,
-                "boundary_adjustment": None,
+                "boundary_adjustment": boundary_adjustment,
                 "validation_status": "valid" if not messages else "invalid",
                 "validation_message": ",".join(messages) if messages else None,
                 "bpm": analysis.bpm,

@@ -11,7 +11,8 @@ segmentation:
   model: harmonix-all
   device: cpu
   work_dir: data/work/allinone
-  boundary_policy: validate_only
+  boundary_policy: clamp_last_end_to_audio
+  boundary_tolerance_sec: 0.01
   include_labels:
     - start
     - end
