@@ -160,13 +160,19 @@ embedding_dim: 512
 
 ```yaml
 windowing: model_native
-short_segment_policy: model_native
+short_segment_policy: skip_below_minimum
+minimum_segment_duration_sec: 0.05
 overlap: false
 ```
 
 공식 구현은 10초 비중첩 창의 임베딩을 구한 뒤 평균한다. 10초보다 짧은 구간과
 마지막 잔여 오디오도 모델 기본 동작에 맡긴다. 실제 결과에서 문제가 확인되기
 전까지 별도 패딩, 문맥 확장, 중첩 창을 추가하지 않는다.
+
+실제 5곡 검증에서는 20ms `start`와 6.7ms `end` 구간이 MuQ 내부 STFT의 최소
+입력보다 짧아 실패했다. 수 ms 오디오를 반복해 인위적인 임베딩을 만들지 않도록
+50ms 미만 구간은 모델에 전달하지 않고 `skipped_too_short`로 기록한다. manifest와
+원본 경계는 유지하며 임베딩 값은 null로 둔다.
 
 ### 6.3 정규화
 

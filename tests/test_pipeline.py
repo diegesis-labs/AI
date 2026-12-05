@@ -148,3 +148,32 @@ def test_pipeline_writes_and_reuses_track_caches(tmp_path: Path) -> None:
     )
     assert len(cached_embeddings) == 2
     assert all(row["run_id"] == "run-2" for row in cached_embeddings)
+
+
+def test_pipeline_skips_segments_below_configured_minimum(tmp_path: Path) -> None:
+    config, track, context = _fixture(tmp_path)
+    run_segmentation(
+        config,
+        [track],
+        context,
+        analyzer_factory=lambda _: FakeAnalyzer(),
+    )
+    config = replace(
+        config,
+        embedding=replace(config.embedding, minimum_segment_duration_sec=0.6),
+    )
+    context = replace(context, config_hash=semantic_config_hash(config))
+
+    rows = run_embeddings(
+        config,
+        [track],
+        context,
+        embedder_factory=lambda _: (_ for _ in ()).throw(
+            AssertionError("embedder should not load for too-short segments")
+        ),
+    )
+
+    assert len(rows) == 2
+    assert all(row["embedding"] is None for row in rows)
+    assert all(row["inference_status"] == "skipped_too_short" for row in rows)
+    assert all("below minimum 0.600000s" in row["error_message"] for row in rows)

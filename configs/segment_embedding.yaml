@@ -34,7 +34,8 @@ embedding:
   internal_window_sec: 10.0
   dtype: float32
   windowing: model_native
-  short_segment_policy: model_native
+  short_segment_policy: skip_below_minimum
+  minimum_segment_duration_sec: 0.05
   output_normalization: l2
 
 output:

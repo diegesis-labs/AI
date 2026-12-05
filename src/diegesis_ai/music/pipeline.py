@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import subprocess
 from collections import defaultdict
 from collections.abc import Callable, Sequence
@@ -233,10 +234,18 @@ def _cached_embeddings(
             "sample_rate": config.embedding.sample_rate,
             "internal_window_sec": config.embedding.internal_window_sec,
             "internal_window_policy": config.embedding.windowing,
+            "short_segment_policy": config.embedding.short_segment_policy,
+            "minimum_segment_duration_sec": config.embedding.minimum_segment_duration_sec,
             "device": config.embedding.device,
             "config_hash": context.config_hash,
         }
-        if any(cached[key] != value for key, value in expected_values.items()):
+        metadata_matches = all(
+            math.isclose(float(cached[key]), value, rel_tol=1e-6, abs_tol=1e-9)
+            if isinstance(value, float)
+            else cached[key] == value
+            for key, value in expected_values.items()
+        )
+        if not metadata_matches:
             raise ValueError(f"Stale embedding cache metadata: {cache_path}")
 
     for row in rows:
@@ -267,6 +276,8 @@ def _error_row(
         sample_rate=config.embedding.sample_rate,
         internal_window_sec=config.embedding.internal_window_sec,
         internal_window_policy=config.embedding.windowing,
+        short_segment_policy=config.embedding.short_segment_policy,
+        minimum_segment_duration_sec=config.embedding.minimum_segment_duration_sec,
         device=config.embedding.device,
         inference_status=status,
         error_message=message,
@@ -287,8 +298,15 @@ def run_embeddings(
 
     if config.embedding.windowing != "model_native":
         raise ValueError("Only the agreed model_native windowing policy is implemented")
-    if config.embedding.short_segment_policy != "model_native":
-        raise ValueError("Only the agreed model_native short-segment policy is implemented")
+    if config.embedding.short_segment_policy not in {
+        "model_native",
+        "skip_below_minimum",
+    }:
+        raise ValueError(
+            f"Unsupported short-segment policy: {config.embedding.short_segment_policy}"
+        )
+    if config.embedding.minimum_segment_duration_sec < 0:
+        raise ValueError("minimum_segment_duration_sec must be non-negative")
     if config.embedding.output_normalization != "l2" or config.embedding.dtype != "float32":
         raise ValueError("Only float32 output with final L2 normalization is implemented")
     ensure_audio_files_exist(tracks)
@@ -316,6 +334,7 @@ def run_embeddings(
             source_sample_rate = int(sf.info(str(track.audio_path)).samplerate)
             track_rows: list[dict[str, object]] = []
             for segment in segments:
+                segment_duration_sec = float(segment["duration_sec"])
                 if segment["validation_status"] != "valid":
                     track_rows.append(
                         _error_row(
@@ -325,6 +344,24 @@ def run_embeddings(
                             source_sample_rate=source_sample_rate,
                             status="skipped_invalid_segment",
                             message=str(segment["validation_message"]),
+                        )
+                    )
+                    continue
+                if (
+                    config.embedding.short_segment_policy == "skip_below_minimum"
+                    and segment_duration_sec < config.embedding.minimum_segment_duration_sec
+                ):
+                    track_rows.append(
+                        _error_row(
+                            segment=segment,
+                            config=config,
+                            context=context,
+                            source_sample_rate=source_sample_rate,
+                            status="skipped_too_short",
+                            message=(
+                                f"segment duration {segment_duration_sec:.6f}s is below "
+                                f"minimum {config.embedding.minimum_segment_duration_sec:.6f}s"
+                            ),
                         )
                     )
                     continue
@@ -346,7 +383,7 @@ def run_embeddings(
                             segment_id=str(segment["segment_id"]),
                             segment_start_sec=float(segment["start_sec"]),
                             segment_end_sec=float(segment["end_sec"]),
-                            segment_duration_sec=float(segment["duration_sec"]),
+                            segment_duration_sec=segment_duration_sec,
                             result=result,
                             source_sample_rate=interval.source_sample_rate,
                             model_id=config.embedding.model_id,
@@ -355,6 +392,10 @@ def run_embeddings(
                             sample_rate=config.embedding.sample_rate,
                             internal_window_sec=embedder.internal_window_sec,
                             internal_window_policy=config.embedding.windowing,
+                            short_segment_policy=config.embedding.short_segment_policy,
+                            minimum_segment_duration_sec=(
+                                config.embedding.minimum_segment_duration_sec
+                            ),
                             device=config.embedding.device,
                             config_hash=context.config_hash,
                             git_commit=context.git_commit,

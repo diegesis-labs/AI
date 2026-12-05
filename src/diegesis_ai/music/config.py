@@ -41,6 +41,7 @@ class EmbeddingConfig:
     dtype: str
     windowing: str
     short_segment_policy: str
+    minimum_segment_duration_sec: float
     output_normalization: str
 
 
@@ -135,6 +136,9 @@ def load_config(path: Path | str) -> PipelineConfig:
             dtype=str(_required(embedding, "dtype", "embedding")),
             windowing=str(_required(embedding, "windowing", "embedding")),
             short_segment_policy=str(_required(embedding, "short_segment_policy", "embedding")),
+            minimum_segment_duration_sec=float(
+                _required(embedding, "minimum_segment_duration_sec", "embedding")
+            ),
             output_normalization=str(_required(embedding, "output_normalization", "embedding")),
         ),
         output=OutputConfig(

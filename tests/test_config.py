@@ -18,6 +18,8 @@ def test_load_project_config() -> None:
     assert "start" in config.segmentation.include_labels
     assert "end" in config.segmentation.include_labels
     assert config.embedding.windowing == "model_native"
+    assert config.embedding.short_segment_policy == "skip_below_minimum"
+    assert config.embedding.minimum_segment_duration_sec == 0.05
     assert config.embedding.internal_window_sec == 10.0
     assert config.embedding.model_cache_dir == Path("data/models/muq-mulan")
 

@@ -76,6 +76,8 @@ SEGMENT_EMBEDDINGS_SCHEMA = pa.schema(
         pa.field("input_num_samples", pa.int64(), nullable=False),
         pa.field("internal_window_sec", pa.float32(), nullable=False),
         pa.field("internal_window_policy", pa.string(), nullable=False),
+        pa.field("short_segment_policy", pa.string(), nullable=False),
+        pa.field("minimum_segment_duration_sec", pa.float32(), nullable=False),
         pa.field("n_internal_windows", pa.int32()),
         pa.field("segment_duration_sec", pa.float64(), nullable=False),
         pa.field("device", pa.string(), nullable=False),
