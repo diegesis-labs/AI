@@ -139,7 +139,7 @@ def structure_analysis_from_result(result: Any) -> StructureAnalysis:
 
 
 def audio_duration_seconds(audio_path: Path | str) -> float:
-    """Read the duration of the actual excerpt file without decoding it in full."""
+    """Read the source audio duration without decoding it in full."""
 
     info = sf.info(str(audio_path))
     return float(info.frames / info.samplerate)

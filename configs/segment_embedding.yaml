@@ -2,7 +2,7 @@ data:
   metadata_path: data/meta/raw_30s.tsv
   audio_root: data/raw/audio
   path_prefix: "00/"
-  source_is_excerpt: true
+  source_is_excerpt: false
   filter_instrumental: false
 
 segmentation:

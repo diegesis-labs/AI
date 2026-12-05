@@ -22,15 +22,16 @@ MuQ-MuLan의 음악-텍스트 공통 공간에 표현하는 대표 임베딩을 
 첫 구현에서는 MTG-Jamendo `raw_30s` 데이터 중 경로가 `00/`으로 시작하는
 586곡을 사용한다.
 
-- 약 30초 길이의 음원 발췌본이다.
+- 배포 이름과 달리 `00/` 아카이브의 MP3는 30초 발췌본이 아니라 전체 곡이다.
 - 이번 개발 단계에서는 보컬 필터링을 적용하지 않는다.
 - 최종 파이프라인에서는 보컬이 없는 곡만 입력받을 예정이다.
 - 데이터 범위는 YAML 설정으로 바꿀 수 있어야 한다.
 - 메타데이터 파일은 `raw_30s.tsv`이며 전체 55,701행 중 `00/` 586행을 선택한다.
 - 고정 열은 `TRACK_ID`, `ARTIST_ID`, `ALBUM_ID`, `PATH`, `DURATION`, `TAGS`다.
   태그가 여러 개인 행은 여섯 번째 열 이후에도 탭 구분 태그가 이어지므로 모두 보존한다.
-- TSV의 `DURATION`은 카탈로그의 원곡 길이다. 약 30초 발췌 파일의 실제 길이는
-  오디오 헤더에서 별도로 읽어 두 값을 혼동하지 않는다.
+- 586곡의 실제 길이는 약 30.0~1,723.6초이고 중앙값은 약 211.0초다.
+- TSV의 `DURATION`과 오디오 헤더 길이의 차이는 최대 약 0.10초였다. 두 값은
+  각각 `catalog_duration_sec`, `audio_duration_sec`으로 보존한다.
 
 실제 데이터와 생성물은 모두 저장소의 `data/` 아래에 두며 Git에는 포함하지 않는다.
 
@@ -127,12 +128,17 @@ start, end, intro, outro, break, bridge, inst, solo, verse, chorus
 
 ```yaml
 package: muq==0.1.0
+transformers: 4.47.1
 model_id: OpenMuQ/MuQ-MuLan-large
 model_revision: 2e01c796b71dca71b45251384c04cd7b237c9020
 sample_rate: 24000
 dtype: float32
 embedding_dim: 512
 ```
+
+`muq==0.1.0`은 `transformers` 버전 범위를 제한하지 않는다. 2026-12-05 기준
+최신 5.26.0에서는 Conformer 설정 API가 호환되지 않았으므로, MuQ 0.1.0 배포
+시점의 안정판인 4.47.1로 고정한다.
 
 모델 가중치는 CC BY-NC 4.0이다. 현재 프로젝트는 상업화를 계획하지 않은 개발 및
 연구 단계에서 사용한다.
