@@ -1,0 +1,22 @@
+# 로컬 데이터와 원본 음원·압축 파일
+# data/ 폴더 표시용 파일만 추적하고 실제 데이터는 제외
+/data/*
+!/data/.gitkeep
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
+*.tar
+*.zip
+
+# 로컬 설정과 비밀값
+.env
+.env.*
+!.env.example
+
+# Python·Jupyter·macOS 생성 파일
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
