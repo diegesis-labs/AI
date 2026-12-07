@@ -120,3 +120,32 @@ python preprocessing/build_manifest.py --rejudge --agg run --min-run-sec 20   # 
 2. **원곡과 길이**: 원곡은 `audio_path`(레포 루트 기준 상대 경로)로 연다. `duration_sec`는 ffmpeg로 실제 디코딩한 길이다.
 3. **곡 ID**: `track_id`는 Jamendo의 트랙 ID로 만들므로 다시 실행해도 바뀌지 않는다. 백엔드 규격([BE `docs/AI_CONTRACT.md`](https://github.com/diegesis-labs/BE/blob/main/docs/AI_CONTRACT.md) 2절)은 같은 곡을 다시 처리해도 곡 ID가 같기를 요구하므로, 묶음에서도 이 값을 그대로 쓰는 것을 권한다.
 4. **(선택) 임베딩 재사용**: `vocal_scores/*.npz`의 `emb`에는 0, 10, 20…초에서 시작하는 10초 창의 MuQ-MuLan 임베딩(512차원, L2 정규화)이 들어 있다. 분할이 10초·stride 10초이고 조건(24kHz mono, `OpenMuQ/MuQ-MuLan-large`, ffmpeg 디코딩)이 같다면 재추론 없이 가져다 쓸 수 있다. `starts`가 10의 배수가 아닌 창은 끝에 맞춘 검출 전용 창이므로 빼야 한다. 10초 입력에서는 `model(wavs=x)`와 이 스크립트의 `get_audio_latents(x)`가 같은 값이다. 다른 리샘플러(librosa 등)를 쓰면 값이 미세하게 다를 수 있으니, 한 인덱스 안에서는 한 방식으로 통일한다.
+
+## 8. 실행 기록
+
+### raw_30s 00/ 전체 (586곡, 2026-12-07)
+
+설정은 기본값이다. 임계값 `0.0554`, `--agg max`, 오디오는 `raw_30s_audio-00.tar`를 푼 `00/`이다.
+
+| 구분 | 곡 수 | 비율 |
+|---|---|---|
+| **Instrumental (`is_instrumental`)** | **252곡 (15.0시간)** | 43% |
+| 보컬 태그로 제외 (`metadata`) | 39곡 | 7% |
+| 오디오 점수로 제외 (`audio`) | 295곡 | 50% |
+
+디코딩에 실패한 곡은 없다. 오디오로 판정한 547곡은 모두 `vocal_scores/`에 점수가 있다.
+
+**경계선 곡**
+- 오디오 판정 547곡 중 55곡은 `vocal_score_max`가 0.04~0.07이다. 임계값 근처라서 임계값을 조금만 바꿔도 판정이 바뀔 수 있다.
+- 오디오로 제외된 295곡 중 38곡은 임계값을 넘은 창이 하나(10초)뿐이다. 233곡은 20초 이상 연속으로 넘었다(`vocal_run_max_sec >= 20`).
+- 제외가 너무 많다고 판단되면 `--rejudge --agg run --min-run-sec 20` 등으로 다시 판정한다(5장).
+
+**실행 메모 (M1 8GB)**
+- 한 프로세스로 오래 돌리면 처리할수록 느려졌다. 10곡에 3.5분이던 것이 8.5분까지 늘었고, 스왑이 차서 Claude Code 백그라운드 실행은 세 번 강제 종료됐다.
+- 터미널에서 `--limit`을 10곡씩 늘려 가며 프로세스를 다시 시작하게 하니 끝까지 돌았다. 모델을 다시 불러오는 시간까지 포함해 곡당 약 37초였다.
+  ```bash
+  for n in $(seq 10 10 590); do
+    python preprocessing/build_manifest.py --prefix 00/ --limit $n || break
+  done
+  ```
+- 터미널에 반복해서 나오는 `trust_remote_code ... is ignored`(모델 불러올 때)와 `MallocStackLogging: can't turn off ...`(ffmpeg 실행 때)는 결과와 무관한 경고다.
