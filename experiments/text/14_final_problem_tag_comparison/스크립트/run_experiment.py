@@ -7,6 +7,8 @@
 - API 키는 환경 변수 OPENAI_API_KEY로만 넣는다(파일에 적지 않는다).
 - 조건마다 독립된 요청 1번씩 보낸다. 이미 결과가 있는 조건은 건너뛴다(--overwrite로 다시 실행).
 - 결과는 결과_API/ 폴더에 저장한다.
+- 응답이 끊겼거나(status가 completed가 아님) JSON이 깨졌으면 {이름}.failed.json으로 따로 저장한다.
+  이 파일은 결과로 쓰지 않으며, 다음 실행에서 그 조건을 다시 호출한다.
 """
 import argparse, json, os, sys
 from datetime import datetime, timezone
@@ -24,6 +26,16 @@ def strip_fence(t):
         if t.rstrip().endswith("```"):
             t = t.rstrip()[:-3]
     return t.strip()
+
+
+def meta_path(path):
+    base, ext = os.path.splitext(path)
+    return f"{base}.meta{ext}"
+
+
+def failed_path(path):
+    base, ext = os.path.splitext(path)
+    return f"{base}.failed{ext}"
 
 
 def call(client, model, effort, prompt):
@@ -87,21 +99,31 @@ def main():
         text, meta = call(client, a.model, a.effort, prompt)
         meta.update({"condition": c, "stage": a.stage})
         body = strip_fence(text)
-        with open(out, "w", encoding="utf-8") as f:
-            f.write(body + "\n")
-        with open(out.replace(".json", ".meta.json"), "w", encoding="utf-8") as f:
-            json.dump(meta, f, ensure_ascii=False, indent=2)
 
         try:
             json.loads(body)
+            json_ok = True
             ok = "JSON 정상"
-        except Exception as e:
+        except ValueError as e:
+            json_ok = False
             ok = f"JSON 읽기 실패: {e}"
+
+        # 끊긴 응답(status가 completed가 아님)이나 JSON이 깨진 응답은 결과 이름으로 저장하지 않는다.
+        # 그래야 다음 실행에서 "이미 있음"으로 건너뛰지 않고, 다른 단계가 잘못된 결과를 읽지 않는다.
+        failed = meta["status"] != "completed" or not json_ok
+        save = failed_path(out) if failed else out
+        with open(save, "w", encoding="utf-8") as f:
+            f.write(body + "\n")
+        with open(meta_path(save), "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+
         u = meta["usage"] or {}
         ti, to = u.get("input_tokens", 0) or 0, u.get("output_tokens", 0) or 0
         total_in += ti
         total_out += to
-        print(f"[{c}] 저장: {out} / {ok} / 상태 {meta['status']} / 입력 {ti} 출력 {to} 토큰")
+        print(f"[{c}] 저장: {save} / {ok} / 상태 {meta['status']} / 입력 {ti} 출력 {to} 토큰")
+        if failed:
+            print(f"[{c}] ⚠ 실패한 응답이라 결과로 쓰지 않습니다. 이 조건을 다시 실행하세요.")
 
     cost = total_in / 1e6 * PRICE_IN + total_out / 1e6 * PRICE_OUT
     print(f"이번 실행 예상 비용(표준 요금 기준): 약 ${cost:.4f}")

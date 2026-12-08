@@ -58,4 +58,5 @@ python 스크립트/build_book_bundle.py --run 결과_API/GEMS9.json --sentences
 - 추론 단계(--effort)는 지정하지 않으면 API 기본값인 medium으로 실행된다. 바꾸려면 --effort low 처럼 붙이고, 8번 모두 같은 값으로 실행한다.
 - 호출은 매번 따로 보내는 요청이라 앞 실행의 내용이 섞이지 않는다.
 - 이미 결과가 있는 조건은 건너뛴다. 한 조건만 다시 하려면: python 스크립트/run_experiment.py tags --conditions FREE --overwrite
+- 응답이 끊겼거나 JSON이 깨지면 화면에 "⚠ 실패한 응답"이 나오고 GEMS9.failed.json처럼 따로 저장된다. 결과로 쓰지 않으므로, 같은 명령을 다시 실행하면 그 조건만 다시 호출한다.
 - 실행이 끝나면 화면에 표준 요금 기준 예상 비용이 나온다. 실제 청구액은 OpenAI 결제 화면에서 확인한다.
