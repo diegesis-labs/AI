@@ -11,6 +11,7 @@ sentences.jsonl         책 묶음에 들어갈 문장 파일. 고치지 않는�
   run_experiment.py      API로 태그와 캡션을 실행하고 결과를 결과_API/에 저장한다.
   build_book_bundle.py   결과를 검사하고 AI_CONTRACT 책 묶음으로 만든다.
   make_caption_prompt.py 캡션 프롬프트만 따로 보고 싶을 때 쓴다(run_experiment.py가 자동으로 만든다).
+  show_results.py        결과 JSON을 읽기 좋은 Markdown(결과_API/GEMS9.md 등)으로 저장한다.
 결과(not_api)/          ChatGPT 웹 GPT-6로 돌린 예비 실행 결과(보관만 한다)
 결과_API/               API 실행 결과가 쌓이는 곳(자동으로 생긴다)
 
@@ -33,6 +34,12 @@ python 스크립트/build_book_bundle.py --run 결과_API/GEMS9.json --sentences
 [3. 캡션 실행 — 4조건을 한 번에]
 python 스크립트/run_experiment.py captions
 - 태그 결과로 캡션 프롬프트를 만들어(결과_API/GEMS9.캡션프롬프트.txt) 보내고, 응답을 결과_API/GEMS9.captions.json에 저장한다.
+
+[3-1. 결과 읽기 — 4조건을 한 번에]
+python 스크립트/show_results.py
+- 결과_API/GEMS9.md 등 4개가 생긴다. 장면마다 태그, 확신도와 이유, 캡션, 근거 문장 5개(후보 점수, 최고 태그, 이유)가 들어 있다.
+- 한 조건만: python 스크립트/show_results.py FREE
+- 태그나 캡션을 다시 실행했으면 이 명령도 다시 실행한다.
 
 [4. 임베딩]
 - 각 조건의 캡션을 MuQ-MuLan(muq-mulan, 512차원)으로 임베딩해 parquet 파일로 만든다.
