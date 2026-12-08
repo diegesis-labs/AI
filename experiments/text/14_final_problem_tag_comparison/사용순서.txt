@@ -5,6 +5,7 @@
 [폴더 안내]
 1_태그_프롬프트/        조건별 완성 프롬프트 4개(공통 프롬프트 + 조건 블록 + 번호 붙은 본문)
 2_캡션_프롬프트_틀.txt  캡션 프롬프트의 틀. 고치지 않는다(스크립트가 {{SCENES}} 자리를 채운다).
+2_캡션_프롬프트_틀_태그없음.txt  추가 실험용 틀. 위 틀에서 감정 태그 관련 문장만 뺐다.
 소설_본문_문장번호.txt  번호 붙은 본문(0~490번, 491문장). 사람 정성평가에서도 이 번호를 쓴다.
 sentences.jsonl         책 묶음에 들어갈 문장 파일. 고치지 않는다.
 스크립트/
@@ -34,6 +35,11 @@ python 스크립트/build_book_bundle.py --run 결과_API/GEMS9.json --sentences
 [3. 캡션 실행 — 4조건을 한 번에]
 python 스크립트/run_experiment.py captions
 - 태그 결과로 캡션 프롬프트를 만들어(결과_API/GEMS9.캡션프롬프트.txt) 보내고, 응답을 결과_API/GEMS9.captions.json에 저장한다.
+
+[3-2. 추가 실험: 태그 없는 캡션 — 4조건을 한 번에]
+python 스크립트/run_experiment.py captions_notag
+- 태그가 캡션에 주는 영향을 보려는 실험이다. 3단계와 장면 경계·본문은 같고, 감정 태그 줄만 뺀다.
+- 결과_API/GEMS9.캡션프롬프트_태그없음.txt(보낸 프롬프트), GEMS9.captions_notag.json, GEMS9.captions_notag.meta.json 등이 생긴다.
 
 [3-1. 결과 읽기 — 4조건을 한 번에]
 python 스크립트/show_results.py

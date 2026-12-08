@@ -3,6 +3,7 @@
 사용법 (키트 폴더에서):
   python 스크립트/run_experiment.py tags
   python 스크립트/run_experiment.py captions
+  python 스크립트/run_experiment.py captions_notag   # 감정 태그 없이 본문만 넘긴 캡션(추가 실험)
 
 - API 키는 환경 변수 OPENAI_API_KEY로만 넣는다(파일에 적지 않는다).
 - 조건마다 독립된 요청 1번씩 보낸다. 이미 결과가 있는 조건은 건너뛴다(--overwrite로 다시 실행).
@@ -53,15 +54,17 @@ def call(client, model, effort, prompt):
     return r.output_text, meta
 
 
-def caption_prompt(run_path):
+def caption_prompt(run_path, include_tags=True):
     sys.path.insert(0, HERE)
     from make_caption_prompt import build  # noqa
-    return build(run_path, os.path.join(KIT, "sentences.jsonl"), os.path.join(KIT, "2_캡션_프롬프트_틀.txt"))
+    template = "2_캡션_프롬프트_틀.txt" if include_tags else "2_캡션_프롬프트_틀_태그없음.txt"
+    return build(run_path, os.path.join(KIT, "sentences.jsonl"), os.path.join(KIT, template),
+                 include_tags=include_tags)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["tags", "captions"])
+    ap.add_argument("stage", choices=["tags", "captions", "captions_notag"])
     ap.add_argument("--conditions", nargs="+", default=CONDITIONS, choices=CONDITIONS)
     ap.add_argument("--model", default="gpt-6-luna")
     ap.add_argument("--effort", default="medium", choices=["none", "low", "medium", "high", "xhigh", "max"])
@@ -86,9 +89,15 @@ def main():
             if not os.path.exists(run):
                 print(f"[{c}] 태그 결과({run})가 없어 건너뜀")
                 continue
-            out = os.path.join(out_dir, f"{c}.captions.json")
-            prompt = caption_prompt(run)
-            with open(os.path.join(out_dir, f"{c}.캡션프롬프트.txt"), "w", encoding="utf-8") as f:
+            if a.stage == "captions":
+                out = os.path.join(out_dir, f"{c}.captions.json")
+                prompt = caption_prompt(run)
+                prompt_copy = os.path.join(out_dir, f"{c}.캡션프롬프트.txt")
+            else:  # captions_notag: 같은 장면·본문에서 감정 태그 줄만 뺀다
+                out = os.path.join(out_dir, f"{c}.captions_notag.json")
+                prompt = caption_prompt(run, include_tags=False)
+                prompt_copy = os.path.join(out_dir, f"{c}.캡션프롬프트_태그없음.txt")
+            with open(prompt_copy, "w", encoding="utf-8") as f:
                 f.write(prompt)
 
         if os.path.exists(out) and not a.overwrite:
