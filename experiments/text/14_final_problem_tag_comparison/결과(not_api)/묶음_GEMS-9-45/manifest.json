@@ -1,0 +1,39 @@
+{
+  "bundle_type": "book",
+  "schema_version_no": 1,
+  "created_at": "2026-12-07T14:14:25Z",
+  "book": {
+    "id": "the-final-problem-ko",
+    "title": "마지막 사건",
+    "author": "아서 코넌 도일",
+    "language": "ko",
+    "chapters": [
+      {
+        "chapter_no": 1,
+        "title": "마지막 사건",
+        "first_sentence_idx": 0
+      }
+    ]
+  },
+  "embedding_models": [
+    {
+      "name": "muq-mulan",
+      "dim": 512
+    }
+  ],
+  "files": {
+    "sentences": "sentences.jsonl",
+    "scenes": "scenes.jsonl",
+    "embeddings": {
+      "muq-mulan": "scene_embeddings.muq-mulan.parquet"
+    }
+  },
+  "experiment": {
+    "condition": "GEMS-9-45",
+    "llm": "GPT-6 (ChatGPT)",
+    "scoring_criteria": {
+      "sentence_score": "문장에 드러난 감정의 직접적인 표현, 감정적 어휘의 강도, 인물의 행동과 심리 상태, 서술자의 정서적 반응을 근거로 9개 GEMS 차원의 감정 적합도를 평가한다. 점수는 해당 문장이 각 감정을 유발하거나 뒷받침하는 정도를 백분율로 나타내며, 모든 후보 점수의 합은 100이다. 가장 직접적이고 강하게 드러나는 감정에 높은 점수를 부여하고, 간접적이거나 부차적으로 나타나는 감정에는 낮은 점수를 부여한다.",
+      "confidence": "장면 전체의 사건 전개, 서술 분위기, 인물의 감정적 반응 및 대표 근거 문장 5개의 감정적 일관성을 종합하여 대표 GEMS 차원의 확신도를 평가한다. 90~100은 장면 전체에서 해당 감정이 압도적으로 일관되게 나타나는 경우, 75~89는 뚜렷한 우세 감정이 있으나 부차적인 정서가 함께 나타나는 경우, 60~74는 복수의 감정이 상당한 비중을 차지하여 대표 감정의 우세가 비교적 약한 경우, 40~59는 감정이 혼재하여 대표 감정을 특정하기 어려운 경우를 뜻한다."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+condition=GEMS9 scenes=14 sentences=491
+규격 오류 1개 (있으면 백엔드 적재 실패)
+  - embeddings 없음 (캡션을 임베딩한 parquet을 --embeddings로 넣어야 함)
+실험 규칙 경고 10개
+  - scenes[1](scene_0002): 근거 문장 23의 후보 태그가 9개 차원이 아님 ['fear']
+  - scenes[2](scene_0003): 근거 문장 57의 text가 원문과 다름
+  - scenes[3](scene_0004): 근거 문장 132의 text가 원문과 다름
+  - scenes[4](scene_0005): 근거 문장 199의 후보 태그가 9개 차원이 아님 ['fear']
+  - scenes[6](scene_0007): 근거 문장 292의 text가 원문과 다름
+  - scenes[6](scene_0007): 근거 문장 310의 text가 원문과 다름
+  - scenes[6](scene_0007): 근거 문장 320의 text가 원문과 다름
+  - scenes[6](scene_0007): 근거 문장 344의 text가 원문과 다름
+  - scenes[7](scene_0008): 근거 문장 349의 후보 태그가 9개 차원이 아님 ['anger']
+  - scenes[9](scene_0010): 근거 문장 386의 text가 원문과 다름

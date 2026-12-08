@@ -1,0 +1,39 @@
+{
+  "bundle_type": "book",
+  "schema_version_no": 1,
+  "created_at": "2026-12-08T00:39:37Z",
+  "book": {
+    "id": "the-final-problem-ko",
+    "title": "마지막 사건",
+    "author": "아서 코넌 도일",
+    "language": "ko",
+    "chapters": [
+      {
+        "chapter_no": 1,
+        "title": "마지막 사건",
+        "first_sentence_idx": 0
+      }
+    ]
+  },
+  "embedding_models": [
+    {
+      "name": "muq-mulan",
+      "dim": 512
+    }
+  ],
+  "files": {
+    "sentences": "sentences.jsonl",
+    "scenes": "scenes.jsonl",
+    "embeddings": {
+      "muq-mulan": "scene_embeddings.muq-mulan.parquet"
+    }
+  },
+  "experiment": {
+    "condition": "GEMS-9-45",
+    "llm": "gpt-6-luna",
+    "scoring_criteria": {
+      "sentence_score": "문장 자체의 정서 어휘와 사건의 정서적 함의를 근거로, 태그 차원별로 상대 점수를 매긴다. 점수가 높을수록 해당 문장이 그 차원의 감정을 더 강하게 드러내며, 후보 점수의 합은 100으로 한다.",
+      "confidence": "장면 안에서 반복되는 정서 단서의 일관성, 강도, 그리고 다른 차원으로 해석될 여지를 기준으로 대표 태그의 확신도를 매긴다. 100에 가까울수록 대표 태그가 분명하고 다른 해석의 여지가 적으며, 낮을수록 정서가 혼재하거나 근거가 약하다."
+    }
+  }
+}

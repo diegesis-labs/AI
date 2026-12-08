@@ -1,0 +1,26 @@
+{
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "response_id": "resp_0f823025cb8fe4b6006b174db2441c87d097a42a35b12eadc1",
+  "status": "completed",
+  "incomplete_details": null,
+  "usage": {
+    "input_tokens": 15006,
+    "input_tokens_details": {
+      "cache_write_tokens": 15003,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 15003
+      }
+    },
+    "output_tokens": 14046,
+    "output_tokens_details": {
+      "reasoning_tokens": 1222
+    },
+    "total_tokens": 29052
+  },
+  "called_at": "2026-12-08T00:23:27.322417+00:00",
+  "condition": "GEMS9",
+  "stage": "tags"
+}

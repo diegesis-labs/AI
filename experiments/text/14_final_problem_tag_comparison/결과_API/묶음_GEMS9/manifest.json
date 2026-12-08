@@ -1,0 +1,39 @@
+{
+  "bundle_type": "book",
+  "schema_version_no": 1,
+  "created_at": "2026-12-08T00:39:37Z",
+  "book": {
+    "id": "the-final-problem-ko",
+    "title": "마지막 사건",
+    "author": "아서 코넌 도일",
+    "language": "ko",
+    "chapters": [
+      {
+        "chapter_no": 1,
+        "title": "마지막 사건",
+        "first_sentence_idx": 0
+      }
+    ]
+  },
+  "embedding_models": [
+    {
+      "name": "muq-mulan",
+      "dim": 512
+    }
+  ],
+  "files": {
+    "sentences": "sentences.jsonl",
+    "scenes": "scenes.jsonl",
+    "embeddings": {
+      "muq-mulan": "scene_embeddings.muq-mulan.parquet"
+    }
+  },
+  "experiment": {
+    "condition": "GEMS9",
+    "llm": "gpt-6-luna",
+    "scoring_criteria": {
+      "sentence_score": "문장에 직접 드러난 감정 표현과 사건·이미지의 정서적 효과를 근거로 후보 태그별 상대 점수를 매긴다. 점수는 해당 문장이 각 감정을 얼마나 강하게 뒷받침하는지를 뜻하며, 후보 점수의 합은 100이다.",
+      "confidence": "장면 안의 정서 흐름과 대표 태그가 얼마나 일관되는지, 그리고 다른 태그가 경쟁하는 정도를 기준으로 0~100점을 매긴다. 장면 전반에 대표 감정이 뚜렷하고 대안 감정이 약할수록 높게, 감정이 섞이거나 전환이 모호할수록 낮게 매긴다."
+    }
+  }
+}

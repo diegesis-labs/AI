@@ -1,0 +1,1452 @@
+{
+  "experiment": {
+    "condition": "GEMS-MTG",
+    "scoring_criteria": {
+      "sentence_score": "문장에 직접 드러난 정서와 사건의 맥락을 근거로 GEMS 9개 차원 중 가장 적합한 후보를 고른다. 점수는 해당 문장이 그 정서를 뒷받침하는 정도를 백분율로 나타내며, 적은 후보의 점수 합은 100이다.",
+      "confidence": "장면 전체의 정서적 일관성, 대표 태그와 장면의 핵심 사건·표현의 부합도, 다른 차원으로 해석될 여지를 함께 고려한다. 100에 가까울수록 대표 태그가 장면 전체에 뚜렷하고 대안 해석이 적으며, 낮을수록 혼합 정서나 태그 간 경계가 크다는 뜻이다."
+    }
+  },
+  "scenes": [
+    {
+      "id": "scene_0001",
+      "start_sentence_idx": 0,
+      "end_sentence_idx": 11,
+      "gems": ["sadness"],
+      "tags": ["sad"],
+      "mentioned_tracks": [],
+      "confidence": 91,
+      "confidence_reason": "기록의 끝과 오래 지속되는 빈자리를 회고하며 무거운 마음을 직접 드러낸다. 애도와 상실의 정서가 일관되어 sadness가 뚜렷하다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 0,
+          "text": "무거운 마음으로 펜을 든다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 85},
+            {"tag": "nostalgia", "score": 10},
+            {"tag": "tension", "score": 5}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "‘무거운 마음’이 직접적인 슬픔과 비애를 나타낸다. 회고의 분위기도 있지만 문장 자체의 중심은 침잠한 슬픔이다."
+        },
+        {
+          "sentence_idx": 1,
+          "text": "내 친구 셜록 홈즈 씨를 남다른 사람으로 만들었던 그 비범한 재능을 기록하는 것도 이 글이 마지막이 될 것이다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 60},
+            {"tag": "nostalgia", "score": 35},
+            {"tag": "transcendence", "score": 5}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "기록이 마지막이라는 말이 이별과 상실을 예고한다. 회고적 정서도 강하지만, 끝을 알리는 비애가 우세하다."
+        },
+        {
+          "sentence_idx": 5,
+          "text": "두 해가 흘렀어도 좀처럼 메워지지 않는 빈자리를 내 삶에 남긴 그 사건에 대해서는 아무 말도 하지 않으려 했다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 80},
+            {"tag": "nostalgia", "score": 15},
+            {"tag": "tension", "score": 5}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "‘메워지지 않는 빈자리’와 말하기를 피하려는 태도가 상실의 고통을 직접적으로 뒷받침한다."
+        },
+        {
+          "sentence_idx": 6,
+          "text": "그러나 최근 제임스 모리아티 대령이 형의 명예를 옹호하며 발표한 편지들 때문에 나는 어쩔 수 없이 다시 펜을 들게 되었고, 일어난 일을 있는 그대로 세상에 밝히는 수밖에 없게 되었다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 45},
+            {"tag": "tension", "score": 35},
+            {"tag": "nostalgia", "score": 20}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "사건의 진실을 다시 꺼내야 하는 부담이 중심 정서인 비애를 이어 간다. 다만 폭로를 둘러싼 갈등이 긴장감을 보탠다."
+        },
+        {
+          "sentence_idx": 11,
+          "text": "모리아티 교수와 셜록 홈즈 씨 사이에 실제로 어떤 일이 있었는지 처음으로 밝히는 것은 내가 해야 할 일이다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 50},
+            {"tag": "tension", "score": 40},
+            {"tag": "transcendence", "score": 10}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "의무감으로 비극적 사건을 공개해야 하는 상황이 회고의 슬픔을 받친다. 아직 밝혀지지 않은 대결의 내용은 긴장도 암시한다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0002",
+      "start_sentence_idx": 12,
+      "end_sentence_idx": 18,
+      "gems": ["nostalgia"],
+      "tags": ["melancholic"],
+      "mentioned_tracks": [],
+      "confidence": 73,
+      "confidence_reason": "과거의 가까웠던 관계와 점차 드물어진 만남을 돌아보는 회고가 중심이다. 뚜렷한 비애보다 지나간 친밀함을 되짚는 정서가 두드러진다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 12,
+          "text": "기억하는 분들도 있겠지만, 내가 결혼한 뒤 개업의로 일하기 시작하면서 홈즈와 나 사이의 아주 가까웠던 관계는 어느 정도 달라졌다.",
+          "candidate_scores": [
+            {"tag": "nostalgia", "score": 65},
+            {"tag": "sadness", "score": 25},
+            {"tag": "peacefulness", "score": 10}
+          ],
+          "top_tag": "nostalgia",
+          "score_reason": "한때의 가까운 관계를 과거형으로 돌아보는 문장이다. 관계의 변화가 아쉽지만 회상의 정서가 중심이다."
+        },
+        {
+          "sentence_idx": 13,
+          "text": "그는 수사에 동행이 필요할 때면 여전히 이따금 나를 찾아왔지만, 그런 일은 점점 뜸해졌다.",
+          "candidate_scores": [
+            {"tag": "nostalgia", "score": 55},
+            {"tag": "sadness", "score": 35},
+            {"tag": "peacefulness", "score": 10}
+          ],
+          "top_tag": "nostalgia",
+          "score_reason": "만남이 점점 드물어졌다는 회고가 지나간 친밀함에 대한 향수를 자아낸다. 그 변화에는 약한 상실감도 있다."
+        },
+        {
+          "sentence_idx": 15,
+          "text": "그해 겨울부터 1891년 이른 봄까지, 나는 그가 프랑스 정부의 의뢰로 아주 중대한 사건을 맡았다는 소식을 신문에서 보았고, 나르본과 님에서 보낸 그의 짧은 편지 두 통을 받았다.",
+          "candidate_scores": [
+            {"tag": "nostalgia", "score": 50},
+            {"tag": "wonder", "score": 25},
+            {"tag": "tension", "score": 25}
+          ],
+          "top_tag": "nostalgia",
+          "score_reason": "계절과 편지를 구체적으로 되짚는 회고가 장면의 향수 어린 분위기에 기여한다. 중대한 사건의 언급은 부차적인 긴장을 보탠다."
+        },
+        {
+          "sentence_idx": 17,
+          "text": "그러니 4월 24일 저녁, 그가 내 진료실로 걸어 들어오는 것을 보고 나는 꽤 놀랐다.",
+          "candidate_scores": [
+            {"tag": "wonder", "score": 40},
+            {"tag": "nostalgia", "score": 35},
+            {"tag": "tension", "score": 25}
+          ],
+          "top_tag": "wonder",
+          "score_reason": "예상 밖의 재회가 놀라움을 불러오지만, 이 문장만으로는 위협이 확정되지 않는다. 장면의 대표 태그와 달리 놀라움의 비중이 가장 크다."
+        },
+        {
+          "sentence_idx": 18,
+          "text": "그는 평소보다 훨씬 더 창백하고 야위어 보였다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 45},
+            {"tag": "sadness", "score": 35},
+            {"tag": "nostalgia", "score": 20}
+          ],
+          "top_tag": "tension",
+          "score_reason": "창백하고 야윈 모습은 걱정과 불길한 예감을 만든다. 다만 이 장면 전체의 바탕은 과거 관계를 회상하는 정서다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0003",
+      "start_sentence_idx": 19,
+      "end_sentence_idx": 53,
+      "gems": ["tension"],
+      "tags": ["dark"],
+      "mentioned_tracks": [],
+      "confidence": 91,
+      "confidence_reason": "추적당하는 처지, 공기총에 대한 두려움, 피 흘리는 손과 은밀한 탈출 부탁이 위협을 구체화한다. 장면의 불안과 위험이 선명하다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 20,
+          "text": "“최근에 좀 쫓기는 처지였거든.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "sadness", "score": 10},
+            {"tag": "power", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "‘쫓기는 처지’가 직접적인 위협과 불안을 나타낸다."
+        },
+        {
+          "sentence_idx": 23,
+          "text": "홈즈는 벽을 따라 조심스레 돌아가더니 덧문을 탁 닫고 빗장을 단단히 질렀다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "power", "score": 5},
+            {"tag": "peacefulness", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "조심스러운 움직임과 문을 단단히 잠그는 행동이 임박한 위험에 대한 경계를 드러낸다."
+        },
+        {
+          "sentence_idx": 25,
+          "text": "“음, 그렇다네.”",
+          "candidate_scores": [
+            {"tag": "tension", "score": 80},
+            {"tag": "sadness", "score": 10},
+            {"tag": "peacefulness", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "두려움을 짧고 단호하게 인정해 대화의 위기감을 높인다."
+        },
+        {
+          "sentence_idx": 38,
+          "text": "램프 불빛 아래로 그의 손가락 관절 두 군데가 터져서 피가 흐르는 것이 보였다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "sadness", "score": 10},
+            {"tag": "power", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "피가 흐르는 상처는 이미 벌어진 물리적 충돌을 드러내며 장면의 위협을 강화한다."
+        },
+        {
+          "sentence_idx": 52,
+          "text": "게다가 창백하고 지친 그의 얼굴은 그의 신경이 극도로 곤두서 있다는 것을 말해 주고 있었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 80},
+            {"tag": "sadness", "score": 15},
+            {"tag": "power", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "신경이 극도로 곤두섰다는 관찰이 장면의 불안을 명시한다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0004",
+      "start_sentence_idx": 54,
+      "end_sentence_idx": 80,
+      "gems": ["tension"],
+      "tags": ["dark"],
+      "mentioned_tracks": [],
+      "confidence": 84,
+      "confidence_reason": "모리아티를 범죄 조직의 숨은 중심이자 악마적 인물로 설명하며 위협의 규모를 드러낸다. 설명적 문장이 많아 직접적인 공포보다 불길한 긴장이 중심이다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 56,
+          "text": "“그래, 바로 그게 이 일의 천재성이자 놀라운 점일세!” 그가 외쳤다.",
+          "candidate_scores": [
+            {"tag": "wonder", "score": 40},
+            {"tag": "tension", "score": 35},
+            {"tag": "power", "score": 25}
+          ],
+          "top_tag": "wonder",
+          "score_reason": "감탄과 놀라움이 표면적으로 드러나지만, 그 대상은 범죄자의 은밀한 영향력이다. 장면의 대표 태그인 긴장과는 달리 놀라움이 문장 자체에서 가장 강하다."
+        },
+        {
+          "sentence_idx": 57,
+          "text": "“그자는 런던 구석구석에 스며 있는데, 그 이름을 들어 본 사람은 아무도 없네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "wonder", "score": 15},
+            {"tag": "power", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "도시 전역에 숨어 영향력을 행사하면서도 알려지지 않았다는 설명이 불길함과 경계심을 만든다."
+        },
+        {
+          "sentence_idx": 60,
+          "text": "내가 그자를 쓰러뜨릴 수만 있다면, 이 사회를 그자에게서 해방할 수만 있다면, 나는 내 경력이 정점에 이르렀다고 여기고 좀 더 평온한 삶으로 돌아설 각오가 되어 있네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 55},
+            {"tag": "transcendence", "score": 30},
+            {"tag": "peacefulness", "score": 15}
+          ],
+          "top_tag": "tension",
+          "score_reason": "사회를 위협하는 인물을 쓰러뜨려야 한다는 목표가 중심이며, 평온한 삶에 대한 바람은 그 위협이 사라진 뒤를 가리킨다."
+        },
+        {
+          "sentence_idx": 69,
+          "text": "“하지만 그자에게는 더없이 악마적인 기질이 대물림되어 있었네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "power", "score": 10},
+            {"tag": "sadness", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "‘악마적인 기질’이라는 표현이 인물에 대한 공포와 불길함을 직접 부각한다."
+        },
+        {
+          "sentence_idx": 80,
+          "text": "그러다 마침내 실마리를 붙잡을 때가 왔지.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 60},
+            {"tag": "wonder", "score": 25},
+            {"tag": "power", "score": 15}
+          ],
+          "top_tag": "tension",
+          "score_reason": "숨은 세력의 실마리를 붙잡는 순간이 추적의 긴장을 높인다. 동시에 수수께끼가 풀릴 듯한 기대도 일부 있다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0005",
+      "start_sentence_idx": 81,
+      "end_sentence_idx": 112,
+      "gems": ["tension"],
+      "tags": ["dark"],
+      "mentioned_tracks": [],
+      "confidence": 89,
+      "confidence_reason": "거대한 범죄 조직의 작동 방식과 모리아티의 지능, 체포를 앞둔 위험을 구체적으로 설명한다. 악의 규모와 발각 직전의 압박이 한 방향으로 이어진다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 81,
+          "text": "“그자는 범죄계의 나폴레옹일세, 왓슨.",
+          "candidate_scores": [
+            {"tag": "power", "score": 45},
+            {"tag": "tension", "score": 45},
+            {"tag": "wonder", "score": 10}
+          ],
+          "top_tag": "power",
+          "score_reason": "‘나폴레옹’이라는 비유가 강력한 지배력을 부각해 power와 긴장을 함께 만든다. 문장 자체에서는 압도적 권력의 이미지가 근소하게 앞선다."
+        },
+        {
+          "sentence_idx": 85,
+          "text": "그는 거미줄 한가운데 앉은 거미처럼 꼼짝도 하지 않네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "wonder", "score": 15},
+            {"tag": "power", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "먹잇감을 기다리는 거미의 비유가 은밀한 위협과 불길함을 만든다."
+        },
+        {
+          "sentence_idx": 92,
+          "text": "그러면 교수에게 말이 전해지고, 일이 계획되어 실행되네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 70},
+            {"tag": "power", "score": 20},
+            {"tag": "peacefulness", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "범죄가 조직적으로 계획되고 실행되는 과정을 간결하게 보여 주어 위협을 구체화한다."
+        },
+        {
+          "sentence_idx": 95,
+          "text": "하지만 하수인을 부리는 중심 세력은 절대 잡히지 않아.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "power", "score": 10},
+            {"tag": "sadness", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "범죄 조직의 중심이 처벌을 피한다는 사실이 무력감과 지속적인 위험을 강조한다."
+        },
+        {
+          "sentence_idx": 112,
+          "text": "하지만 조금이라도 서둘렀다가는, 알겠나, 마지막 순간에라도 그들이 우리 손을 빠져나갈 수 있네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "power", "score": 10},
+            {"tag": "sadness", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "마지막 순간의 실패 가능성을 직접 말해 체포 작전의 위태로움을 높인다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0006",
+      "start_sentence_idx": 113,
+      "end_sentence_idx": 122,
+      "gems": ["tension"],
+      "tags": ["dramatic"],
+      "mentioned_tracks": [],
+      "confidence": 94,
+      "confidence_reason": "두 지적 강자의 대결이 임박한 성공에서 모리아티의 방문으로 급전환한다. 승부의 절정과 위협이 극적으로 집중되어 있다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 115,
+          "text": "내가 그를 옭아매려고 내딛는 걸음을 하나도 빠짐없이 지켜보고 있었지.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 80},
+            {"tag": "wonder", "score": 10},
+            {"tag": "power", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "모리아티가 모든 추적 과정을 감시했다는 사실이 포위와 역포위의 긴장을 만든다."
+        },
+        {
+          "sentence_idx": 117,
+          "text": "분명히 말하지만, 친구, 그 소리 없는 대결을 자세히 기록할 수만 있다면 탐정의 역사에서 가장 눈부신 공방전으로 남을 걸세.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 70},
+            {"tag": "power", "score": 20},
+            {"tag": "wonder", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "‘대결’과 ‘공방전’이 지속된 위험과 두뇌 싸움을 부각한다."
+        },
+        {
+          "sentence_idx": 119,
+          "text": "그가 깊숙이 찔러 들어오면, 나는 간발의 차로 한 수 앞서 받아쳤지.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "power", "score": 20},
+            {"tag": "wonder", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "‘간발의 차’로 맞서는 공방의 묘사가 아슬아슬한 긴장을 직접 만든다."
+        },
+        {
+          "sentence_idx": 121,
+          "text": "이제 사흘만 있으면 일이 마무리되네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 65},
+            {"tag": "joyful_activation", "score": 20},
+            {"tag": "peacefulness", "score": 15}
+          ],
+          "top_tag": "tension",
+          "score_reason": "작전의 결말이 가까워졌지만, 이 장면에서는 성공 직전의 취약함과 압박이 더 강하다."
+        },
+        {
+          "sentence_idx": 122,
+          "text": "그런데 내가 방에 앉아 그 일을 곰곰이 생각하고 있을 때, 문이 열리더니 모리아티 교수가 내 앞에 서 있었네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "wonder", "score": 5},
+            {"tag": "sadness", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "위협의 중심인물이 예고 없이 눈앞에 나타나 장면의 긴장을 절정으로 끌어올린다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0007",
+      "start_sentence_idx": 123,
+      "end_sentence_idx": 195,
+      "gems": ["tension"],
+      "tags": ["dramatic"],
+      "mentioned_tracks": [],
+      "confidence": 96,
+      "confidence_reason": "모리아티와 홈즈의 대면, 권총과 협박, 파멸을 건 대화가 장면 대부분을 차지한다. 직접적인 대치와 극단적 위협이 매우 일관된다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 124,
+          "text": "하지만 그토록 내 머릿속을 차지하고 있던 바로 그 사람이 우리 집 문간에 서 있는 것을 보았을 때는 솔직히 흠칫 놀랐네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 80},
+            {"tag": "wonder", "score": 15},
+            {"tag": "sadness", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "위험한 적수가 갑작스럽게 나타난 데 대한 놀람이 곧 위협의 긴장으로 이어진다."
+        },
+        {
+          "sentence_idx": 132,
+          "text": "“사실 그가 들어오는 순간 나는 내가 극도로 위험한 처지에 놓였다는 것을 곧바로 알아차렸네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 95},
+            {"tag": "power", "score": 3},
+            {"tag": "sadness", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "‘극도로 위험한 처지’라는 직접적인 판단이 긴장을 압도적으로 뒷받침한다."
+        },
+        {
+          "sentence_idx": 146,
+          "text": "그가 주머니에 손을 쑥 넣었고, 나는 탁자에서 권총을 집어 들었네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "power", "score": 8},
+            {"tag": "wonder", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "상대의 손동작에 권총으로 대응하는 순간적인 대치가 생사의 긴장을 만든다."
+        },
+        {
+          "sentence_idx": 167,
+          "text": "‘피할 수 없는 파멸이지.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "sadness", "score": 8},
+            {"tag": "power", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "피할 수 없다는 파멸의 예고가 장면의 위협과 공포를 선명하게 한다."
+        },
+        {
+          "sentence_idx": 182,
+          "text": "‘당신이 나를 파멸시킬 만큼 영리하다면, 나도 당신에게 똑같이 해 주리라는 걸 명심하시오.’",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "power", "score": 8},
+            {"tag": "sadness", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "서로 파멸시키겠다는 직접적인 위협이 대결의 위태로움을 확정한다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0008",
+      "start_sentence_idx": 196,
+      "end_sentence_idx": 213,
+      "gems": ["tension"],
+      "tags": ["dark"],
+      "mentioned_tracks": [],
+      "confidence": 96,
+      "confidence_reason": "마차 돌진, 낙하하는 벽돌, 곤봉 습격 등 반복되는 살해 시도가 구체적으로 제시된다. 신체적 위험과 추적의 불길함이 명확하다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 199,
+          "text": "벤팅크 가에서 웰벡 가 교차로로 이어지는 모퉁이를 지날 때, 말 두 마리가 끄는 짐마차 한 대가 맹렬한 속도로 모퉁이를 돌아 번개처럼 내게 달려들었지.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 95},
+            {"tag": "power", "score": 3},
+            {"tag": "wonder", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "마차가 맹렬한 속도로 달려드는 장면이 목숨을 위협하는 긴박함을 직접 그린다."
+        },
+        {
+          "sentence_idx": 203,
+          "text": "그런데 비어 가를 걸어 내려가는데 어느 집 지붕에서 벽돌 한 장이 떨어져 내 발치에서 산산조각이 났네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "wonder", "score": 5},
+            {"tag": "sadness", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "머리 위에서 떨어진 벽돌이 살해 시도로 의심되며 공포와 경계를 높인다."
+        },
+        {
+          "sentence_idx": 208,
+          "text": "그리고 지금 자네에게 오는 길에 곤봉을 든 불한당에게 습격을 당했지.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "power", "score": 8},
+            {"tag": "sadness", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "곤봉을 든 공격자에게 습격당했다는 사실이 위협을 직접적으로 확정한다."
+        },
+        {
+          "sentence_idx": 211,
+          "text": "그러니 왓슨, 내가 자네 방에 들어서자마자 덧문부터 닫고, 현관보다 덜 눈에 띄는 출구로 나가게 해 달라고 부탁한 것도 이상하게 여기지 않겠지.”",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "peacefulness", "score": 8},
+            {"tag": "power", "score": 7}
+          ],
+          "top_tag": "tension",
+          "score_reason": "감시를 피하기 위해 출구까지 숨겨야 하는 상황이 지속적인 위협을 보여 준다."
+        },
+        {
+          "sentence_idx": 213,
+          "text": "그는 끔찍한 하루를 이루었을 일련의 사건들을 앉은 채로 하나하나 차분하게 짚어 나가고 있었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "sadness", "score": 15},
+            {"tag": "peacefulness", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "‘끔찍한 하루’의 사건들이 차분히 열거되며, 침착함과 대조되는 위협이 남는다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0009",
+      "start_sentence_idx": 214,
+      "end_sentence_idx": 254,
+      "gems": ["tension"],
+      "tags": ["dramatic"],
+      "mentioned_tracks": [],
+      "confidence": 87,
+      "confidence_reason": "안전한 은신과 대륙행 계획을 세우며 위험을 피하려 한다. 탈출 작전의 세부 지시와 적의 추적 가능성이 장면을 긴장감 있게 이끈다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 216,
+          "text": "자네에게 나는 위험한 손님이 될 수도 있어.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "sadness", "score": 10},
+            {"tag": "peacefulness", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "함께 있는 것만으로 친구를 위험에 빠뜨릴 수 있다는 경고가 위협을 드러낸다."
+        },
+        {
+          "sentence_idx": 220,
+          "text": "그러니 경찰이 움직일 수 있게 될 때까지 남은 며칠 동안 몸을 피하는 게 상책이라는 건 분명하네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 80},
+            {"tag": "peacefulness", "score": 15},
+            {"tag": "power", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "경찰이 움직일 때까지 몸을 피해야 한다는 판단이 위험의 지속성을 보여 준다."
+        },
+        {
+          "sentence_idx": 230,
+          "text": "자네는 이제 나와 한편이 되어 유럽에서 가장 영리한 악당과 가장 강력한 범죄 조직을 상대로 2인조 승부를 벌이는 셈이니까.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 70},
+            {"tag": "power", "score": 25},
+            {"tag": "adventure", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "강력한 적과 맞서는 상황이 핵심이어서 위험과 압박이 크다. 동료가 된다는 모험적 기색도 일부 있다."
+        },
+        {
+          "sentence_idx": 233,
+          "text": "아침에는 하인을 시켜 이륜마차를 부르되, 처음 나타나는 마차도, 두 번째 마차도 잡지 말라고 이르게.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "power", "score": 15},
+            {"tag": "peacefulness", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "누군가 미리 대기시킨 마차를 피해야 하는 세심한 지시가 감시와 함정에 대한 경계를 드러낸다."
+        },
+        {
+          "sentence_idx": 247,
+          "text": "홈즈는 자기가 머무는 집에 화를 불러올지도 모른다고 생각했고, 그래서 서둘러 떠나려 한다는 것이 분명했다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "sadness", "score": 10},
+            {"tag": "power", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "위험이 머무는 집까지 번질까 두려워 서둘러 떠난다는 점이 위협을 강조한다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0010",
+      "start_sentence_idx": 255,
+      "end_sentence_idx": 285,
+      "gems": ["tension"],
+      "tags": ["dramatic"],
+      "mentioned_tracks": [],
+      "confidence": 93,
+      "confidence_reason": "홈즈가 나타나지 않는 초조함이 기차 출발 직전까지 이어지고, 모리아티가 역까지 쫓아온다. 기다림에서 추격으로 이어지는 긴장 변화가 선명하다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 258,
+          "text": "이제 걱정거리는 홈즈가 나타나지 않는다는 것뿐이었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 80},
+            {"tag": "sadness", "score": 15},
+            {"tag": "wonder", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "약속한 사람이 나타나지 않는 상황이 불안과 나쁜 예감을 만든다."
+        },
+        {
+          "sentence_idx": 268,
+          "text": "그가 오지 않는 것은 밤사이 무슨 변을 당했기 때문이 아닐까 하는 생각이 들자 오싹한 두려움이 밀려왔다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 95},
+            {"tag": "sadness", "score": 3},
+            {"tag": "wonder", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "친구에게 무슨 일이 생겼을지 모른다는 생각과 ‘오싹한 두려움’이 긴장을 직접 표현한다."
+        },
+        {
+          "sentence_idx": 273,
+          "text": "나는 걷잡을 수 없이 놀라 고개를 돌렸다.",
+          "candidate_scores": [
+            {"tag": "wonder", "score": 45},
+            {"tag": "tension", "score": 45},
+            {"tag": "joyful_activation", "score": 10}
+          ],
+          "top_tag": "wonder",
+          "score_reason": "갑작스러운 목소리에 놀라는 반응이 문장 자체에서 두드러진다. 장면 전체의 추격 긴장과 달리 순간적 놀라움이 근소하게 앞선다."
+        },
+        {
+          "sentence_idx": 280,
+          "text": "“그자들이 우리 뒤를 바짝 쫓고 있다고 생각할 만한 이유가 있거든.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 95},
+            {"tag": "power", "score": 3},
+            {"tag": "wonder", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "추격자가 바로 뒤에 있다는 판단이 즉각적 위험을 확정한다."
+        },
+        {
+          "sentence_idx": 283,
+          "text": "뒤를 돌아보니 키 큰 남자 하나가 군중을 사납게 헤치며 다가오면서, 기차를 세우라는 듯 손을 흔들고 있었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "power", "score": 8},
+            {"tag": "wonder", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "모리아티가 군중을 헤치며 기차를 뒤쫓는 모습이 추격의 긴박함을 구체화한다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0011",
+      "start_sentence_idx": 286,
+      "end_sentence_idx": 333,
+      "gems": ["tension"],
+      "tags": ["dark"],
+      "mentioned_tracks": [],
+      "confidence": 92,
+      "confidence_reason": "하숙방 방화와 특별 열차를 통한 추격 가능성이 드러나며, 두 사람은 적의 다음 수를 계속 계산한다. 탈출의 여유보다 재추격에 대한 경계가 중심이다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 292,
+          "text": "“어젯밤 그자들이 우리 하숙방에 불을 질렀네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 95},
+            {"tag": "power", "score": 3},
+            {"tag": "sadness", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "하숙방에 불을 지른 공격이 생명과 안전을 위협하는 폭력으로 제시된다."
+        },
+        {
+          "sentence_idx": 296,
+          "text": "“곤봉 든 놈이 체포된 뒤로 그자들은 내 행방을 완전히 놓친 게 틀림없네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "peacefulness", "score": 15},
+            {"tag": "wonder", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "적이 행방을 놓쳤다는 안도감은 있지만, 감시와 추격이 계속된다는 맥락이 긴장을 유지한다."
+        },
+        {
+          "sentence_idx": 310,
+          "text": "“이보게 왓슨, 그자가 지적으로 나와 완전히 같은 수준이라고 했을 때 자네는 그 뜻을 제대로 알아듣지 못한 모양이군.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 70},
+            {"tag": "power", "score": 25},
+            {"tag": "wonder", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "추격자를 동등한 지적 적수로 다시 경고해 위험의 수준을 높인다."
+        },
+        {
+          "sentence_idx": 316,
+          "text": "“특별 열차를 전세 내겠지.”",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "power", "score": 20},
+            {"tag": "adventure", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "적이 특별 열차까지 동원해 따라올 것이라는 예상이 추격의 압박을 강화한다."
+        },
+        {
+          "sentence_idx": 330,
+          "text": "“그다음엔 시골길을 가로질러 뉴헤이븐까지 가서, 거기서 디에프로 건너가야지.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 65},
+            {"tag": "adventure", "score": 25},
+            {"tag": "power", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "여행 경로가 모험적으로 바뀌지만, 목적은 모리아티를 따돌리는 탈출이므로 긴장이 우세하다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0012",
+      "start_sentence_idx": 334,
+      "end_sentence_idx": 346,
+      "gems": ["tension"],
+      "tags": ["dramatic"],
+      "mentioned_tracks": [],
+      "confidence": 91,
+      "confidence_reason": "기차를 놓친 사이 추격자가 실제로 도착하고, 두 사람은 몸을 숨긴다. 거의 따라잡힐 뻔한 위기가 장면에 집중되어 있다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 335,
+          "text": "내 옷가지를 실은 수하물 칸이 빠르게 멀어지는 것을 여전히 서글프게 바라보고 있는데, 홈즈가 내 소매를 잡아당기며 선로 저편을 가리켰다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 65},
+            {"tag": "sadness", "score": 25},
+            {"tag": "wonder", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "짐을 잃는 서글픔보다 추격자가 다가왔다는 신호가 장면의 위기를 이끈다."
+        },
+        {
+          "sentence_idx": 338,
+          "text": "1분 뒤, 객차 한 량을 단 기관차가 역으로 이어지는 탁 트인 곡선 선로를 따라 질주해 오는 것이 보였다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "power", "score": 10},
+            {"tag": "wonder", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "기관차가 질주해 오는 모습이 추격이 임박했음을 알린다."
+        },
+        {
+          "sentence_idx": 339,
+          "text": "우리가 짐 더미 뒤에 몸을 숨기자마자 그 기차는 덜커덩거리며 굉음을 내고 지나갔고, 뜨거운 바람이 우리 얼굴을 후려쳤다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "power", "score": 10},
+            {"tag": "wonder", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "몸을 숨긴 직후 기차가 굉음을 내며 스쳐 지나가 생생한 위기감을 준다."
+        },
+        {
+          "sentence_idx": 344,
+          "text": "“나를 죽이려 들었을 게 조금도 의심할 여지가 없지.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 95},
+            {"tag": "sadness", "score": 3},
+            {"tag": "power", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "추격자가 자신을 죽이려 했을 것이라는 판단이 위험을 직접적으로 명시한다."
+        },
+        {
+          "sentence_idx": 346,
+          "text": "지금 문제는 여기서 좀 이른 점심을 먹을지, 아니면 뉴헤이븐 역 식당에 닿기 전에 굶을 각오를 할지일세.",
+          "candidate_scores": [
+            {"tag": "peacefulness", "score": 40},
+            {"tag": "tension", "score": 35},
+            {"tag": "joyful_activation", "score": 25}
+          ],
+          "top_tag": "peacefulness",
+          "score_reason": "위협 직후 식사 문제를 태연하게 농담하듯 말해 긴장을 잠시 풀어 준다. 그래도 장면 전체의 추격 위기는 해소되지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0013",
+      "start_sentence_idx": 347,
+      "end_sentence_idx": 366,
+      "gems": ["tension"],
+      "tags": ["dark"],
+      "mentioned_tracks": [],
+      "confidence": 85,
+      "confidence_reason": "모리아티가 경찰을 피했다는 소식으로 탈출의 성과가 무너지고, 홈즈는 왓슨에게 떠나라고 경고한다. 추격과 복수의 위협이 다시 전면에 나온다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 349,
+          "text": "홈즈는 전보를 찢어 열어 보더니 쓰라린 욕설을 내뱉으며 벽난로 속에 내던졌다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 65},
+            {"tag": "sadness", "score": 25},
+            {"tag": "anger", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "전보의 내용이 좋지 않음을 행동으로 드러내며 다음 위기의 긴장을 만든다."
+        },
+        {
+          "sentence_idx": 351,
+          "text": "“그자가 빠져나갔네!”",
+          "candidate_scores": [
+            {"tag": "tension", "score": 80},
+            {"tag": "sadness", "score": 15},
+            {"tag": "wonder", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "체포를 피한 적이 다시 자유로워졌다는 소식이 위험을 재점화한다."
+        },
+        {
+          "sentence_idx": 354,
+          "text": "그자는 경찰을 따돌렸네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 80},
+            {"tag": "power", "score": 15},
+            {"tag": "sadness", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "모리아티가 경찰의 포위망을 빠져나갔다는 사실이 추적의 불확실성을 키운다."
+        },
+        {
+          "sentence_idx": 362,
+          "text": "내가 그자의 성격을 제대로 읽었다면, 그자는 내게 복수하는 데 온 힘을 쏟을 걸세.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "sadness", "score": 7},
+            {"tag": "power", "score": 3}
+          ],
+          "top_tag": "tension",
+          "score_reason": "복수에 온 힘을 쏟을 것이라는 예측이 직접적인 위협과 불길한 전망을 만든다."
+        },
+        {
+          "sentence_idx": 366,
+          "text": "우리는 스트라스부르의 식당에 앉아 30분 동안 그 문제로 옥신각신했지만, 그날 밤 우리는 다시 길을 떠나 제네바로 향하고 있었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 55},
+            {"tag": "tenderness", "score": 25},
+            {"tag": "adventure", "score": 20}
+          ],
+          "top_tag": "tension",
+          "score_reason": "친구를 두고 갈지 다투는 우정이 드러나지만, 복수 위협을 피해 다시 이동하는 긴장이 장면을 지배한다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0014",
+      "start_sentence_idx": 367,
+      "end_sentence_idx": 368,
+      "gems": ["wonder"],
+      "tags": ["deep"],
+      "mentioned_tracks": [],
+      "confidence": 90,
+      "confidence_reason": "봄과 겨울의 풍경을 대비해 알프스 여행의 아름다움과 경이로움을 강조한다. 이 두 문장 안에서는 위협보다 자연의 장엄한 모습이 중심이다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 367,
+          "text": "우리는 즐거운 일주일 동안 론 계곡을 따라 올라갔고, 로이크에서 길을 꺾어 아직 눈이 깊이 쌓인 겜미 고개를 넘은 뒤 인터라켄을 거쳐 마이링겐에 이르렀다.",
+          "candidate_scores": [
+            {"tag": "wonder", "score": 55},
+            {"tag": "peacefulness", "score": 30},
+            {"tag": "joyful_activation", "score": 15}
+          ],
+          "top_tag": "wonder",
+          "score_reason": "계곡과 눈 덮인 고개를 지나가는 여정이 아름다운 자연의 규모와 경이로움을 담는다."
+        },
+        {
+          "sentence_idx": 368,
+          "text": "아래로는 봄의 연초록, 위로는 겨울의 순백이 펼쳐진 아름다운 여행이었다.",
+          "candidate_scores": [
+            {"tag": "wonder", "score": 70},
+            {"tag": "peacefulness", "score": 25},
+            {"tag": "joyful_activation", "score": 5}
+          ],
+          "top_tag": "wonder",
+          "score_reason": "봄과 겨울의 색채가 한눈에 펼쳐지는 풍경이 자연의 아름다움과 경이로움을 직접 강조한다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0015",
+      "start_sentence_idx": 369,
+      "end_sentence_idx": 377,
+      "gems": ["tension"],
+      "tags": ["dark"],
+      "mentioned_tracks": [],
+      "confidence": 89,
+      "confidence_reason": "아름다운 풍경 속에서도 홈즈는 그림자와 발자국을 의식하고, 낙석조차 적의 공격일 가능성을 살핀다. 경계와 불길한 예감이 이어진다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 369,
+          "text": "하지만 홈즈가 자신에게 드리운 그림자를 단 한순간도 잊지 않고 있다는 것은 분명했다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 85},
+            {"tag": "sadness", "score": 10},
+            {"tag": "wonder", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "‘그림자’를 잊지 않는다는 표현이 위험에 대한 지속적인 경계를 드러낸다."
+        },
+        {
+          "sentence_idx": 371,
+          "text": "그는 우리가 어디를 걷든 우리 발자국을 뒤쫓는 위험에서 벗어날 수 없다고 굳게 믿고 있었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 95},
+            {"tag": "sadness", "score": 3},
+            {"tag": "wonder", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "어디서든 추적당한다는 믿음이 위험의 지속성과 피할 수 없는 압박을 명시한다."
+        },
+        {
+          "sentence_idx": 373,
+          "text": "오른쪽 산등성이에서 떨어져 나온 커다란 바위 하나가 요란하게 굴러 내려와 우리 뒤의 호수로 굉음을 내며 떨어졌다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "wonder", "score": 20},
+            {"tag": "power", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "큰 바위가 뒤로 굴러 떨어지는 사건이 자연 현상일 수도 있지만, 추적 중인 인물에게는 공격의 위협으로 읽힌다."
+        },
+        {
+          "sentence_idx": 374,
+          "text": "홈즈는 순식간에 산등성이로 뛰어 올라가 높이 솟은 바위 꼭대기에 서서 목을 길게 빼고 사방을 살폈다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 80},
+            {"tag": "power", "score": 15},
+            {"tag": "wonder", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "즉시 높은 곳에 올라 사방을 살피는 행동이 매복이나 추적자를 찾는 경계심을 보여 준다."
+        },
+        {
+          "sentence_idx": 377,
+          "text": "다만 예상했던 일이 그대로 일어나는 것을 보는 사람 같은 표정으로 나를 보며 미소 지었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 70},
+            {"tag": "sadness", "score": 15},
+            {"tag": "wonder", "score": 15}
+          ],
+          "top_tag": "tension",
+          "score_reason": "예상한 위협이 현실이 된 듯한 표정이 불길함을 남긴다. 미소는 안도보다 체념이나 확신에 가깝다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0016",
+      "start_sentence_idx": 378,
+      "end_sentence_idx": 386,
+      "gems": ["transcendence"],
+      "tags": ["inspiring"],
+      "mentioned_tracks": [],
+      "confidence": 85,
+      "confidence_reason": "홈즈가 자신의 삶과 정의를 위한 업적을 돌아보며 담담한 완결과 마지막 영광을 말한다. 죽음의 그림자가 있지만 장면의 중심은 사명과 성취의 고양감이다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 378,
+          "text": "그러나 그토록 경계하면서도 그는 결코 침울해하지 않았다.",
+          "candidate_scores": [
+            {"tag": "transcendence", "score": 45},
+            {"tag": "tension", "score": 35},
+            {"tag": "joyful_activation", "score": 20}
+          ],
+          "top_tag": "transcendence",
+          "score_reason": "위험 속에서도 침울함에 굴복하지 않는 태도가 장면의 결연한 고양감을 뒷받침한다."
+        },
+        {
+          "sentence_idx": 380,
+          "text": "그는 사회가 모리아티 교수에게서 해방된다는 보장만 있다면 기꺼이 자신의 경력을 끝내겠다는 말을 몇 번이고 되풀이했다.",
+          "candidate_scores": [
+            {"tag": "transcendence", "score": 70},
+            {"tag": "tension", "score": 20},
+            {"tag": "sadness", "score": 10}
+          ],
+          "top_tag": "transcendence",
+          "score_reason": "사회의 안전을 위해 자신의 경력을 희생할 수 있다는 결의가 사명감과 숭고함을 강조한다."
+        },
+        {
+          "sentence_idx": 382,
+          "text": "오늘 밤 내 기록이 끝난다 해도 나는 담담하게 그것을 돌아볼 수 있을 걸세.",
+          "candidate_scores": [
+            {"tag": "transcendence", "score": 65},
+            {"tag": "sadness", "score": 30},
+            {"tag": "peacefulness", "score": 5}
+          ],
+          "top_tag": "transcendence",
+          "score_reason": "죽음을 암시하면서도 자신의 삶을 담담히 받아들이는 태도가 비극을 넘어선 완결감을 준다."
+        },
+        {
+          "sentence_idx": 384,
+          "text": "천 건이 넘는 사건에서 나는 내 능력을 그릇된 편에 쓴 적이 한 번도 없다고 생각하네.",
+          "candidate_scores": [
+            {"tag": "transcendence", "score": 75},
+            {"tag": "power", "score": 15},
+            {"tag": "sadness", "score": 10}
+          ],
+          "top_tag": "transcendence",
+          "score_reason": "자신의 능력을 정의로운 편에 사용해 왔다는 회고가 도덕적 성취와 고양감을 드러낸다."
+        },
+        {
+          "sentence_idx": 386,
+          "text": "유럽에서 가장 위험하고 유능한 범죄자를 붙잡거나 없애서 내 경력에 마지막 영광을 씌우는 날, 자네의 회고록도 끝을 맺게 될 걸세.”",
+          "candidate_scores": [
+            {"tag": "transcendence", "score": 65},
+            {"tag": "tension", "score": 25},
+            {"tag": "power", "score": 10}
+          ],
+          "top_tag": "transcendence",
+          "score_reason": "자신의 경력에 마지막 영광을 더한다는 표현이 사명의 완수와 숭고한 종결을 강조한다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0017",
+      "start_sentence_idx": 387,
+      "end_sentence_idx": 401,
+      "gems": ["tension"],
+      "tags": ["horror"],
+      "mentioned_tracks": [],
+      "confidence": 92,
+      "confidence_reason": "라이헨바흐 폭포를 심연과 검은 바위, 울부짖는 물로 묘사해 압도적이고 위협적인 분위기를 만든다. 자연의 경이도 있으나 공포와 불길함이 더 강하다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 388,
+          "text": "기꺼이 곱씹고 싶은 이야기는 아니지만, 어떤 세부도 빠뜨리지 않아야 할 의무가 내게 있음을 잘 알고 있다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 45},
+            {"tag": "tension", "score": 40},
+            {"tag": "transcendence", "score": 15}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "돌이켜 말하기 괴로운 사건이라는 고백에 비애가 담긴다. 그러나 이 장면의 폭포 묘사는 공포를 향해 긴장을 고조한다."
+        },
+        {
+          "sentence_idx": 395,
+          "text": "그곳은 정말로 무시무시한 곳이었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "wonder", "score": 8},
+            {"tag": "sadness", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "‘무시무시한 곳’이라는 직접적인 평가가 공포와 긴장을 명확히 나타낸다."
+        },
+        {
+          "sentence_idx": 396,
+          "text": "눈 녹은 물로 불어난 급류가 엄청난 심연으로 곤두박질치고, 그 심연에서는 불타는 집에서 피어오르는 연기처럼 물보라가 뭉게뭉게 솟구쳤다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "wonder", "score": 20},
+            {"tag": "power", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "심연으로 곤두박질치는 급류와 불길을 연상시키는 물보라가 위험하고 불길한 풍경을 만든다."
+        },
+        {
+          "sentence_idx": 398,
+          "text": "협곡은 아래로 갈수록 좁아지다가, 깊이를 헤아릴 수 없는 구덩이에서 하얗게 거품을 내며 들끓었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 80},
+            {"tag": "wonder", "score": 15},
+            {"tag": "power", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "깊이를 알 수 없는 구덩이와 들끓는 물이 추락과 죽음을 연상시킨다."
+        },
+        {
+          "sentence_idx": 400,
+          "text": "끝없이 굉음을 내며 쏟아져 내리는 기다란 초록 물줄기와, 끝없이 쉭쉭거리며 솟구치는 두껍게 일렁이는 물보라의 장막이 쉴 새 없이 소용돌이치고 울부짖어 사람을 어지럽게 했다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "wonder", "score": 20},
+            {"tag": "power", "score": 5}
+          ],
+          "top_tag": "tension",
+          "score_reason": "울부짖고 소용돌이치는 폭포의 소리와 움직임이 압도적이며 위협적인 공포를 조성한다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0018",
+      "start_sentence_idx": 402,
+      "end_sentence_idx": 415,
+      "gems": ["tension"],
+      "tags": ["dramatic"],
+      "mentioned_tracks": [],
+      "confidence": 83,
+      "confidence_reason": "편지로 왓슨을 되돌려 보내는 계략이 밝혀지기 전까지, 둘의 분리와 마지막 모습이 불길하게 이어진다. 이별의 슬픔도 있으나 함정이 다가오는 긴장이 중심이다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 403,
+          "text": "우리가 돌아서려는데, 스위스 소년 하나가 손에 편지를 들고 그 길을 따라 달려오는 것이 보였다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 60},
+            {"tag": "wonder", "score": 25},
+            {"tag": "peacefulness", "score": 15}
+          ],
+          "top_tag": "tension",
+          "score_reason": "예상치 못한 편지가 여정의 흐름을 바꾸며 불확실성과 긴장을 만든다."
+        },
+        {
+          "sentence_idx": 409,
+          "text": "외면할 수 없는 호소였다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 50},
+            {"tag": "tenderness", "score": 35},
+            {"tag": "sadness", "score": 15}
+          ],
+          "top_tag": "tension",
+          "score_reason": "편지의 요청이 왓슨을 홈즈에게서 떼어 놓는 계기가 된다. 연민도 있지만 분리로 이어지는 선택의 압박이 장면의 긴장을 만든다."
+        },
+        {
+          "sentence_idx": 411,
+          "text": "그래도 홈즈를 두고 가는 것이 마음에 걸렸다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 45},
+            {"tag": "tension", "score": 40},
+            {"tag": "tenderness", "score": 15}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "친구를 두고 떠나는 데서 생기는 염려와 아쉬움이 직접 드러난다. 장면 전체에는 임박한 위험이 깔려 있다."
+        },
+        {
+          "sentence_idx": 413,
+          "text": "홈즈는 폭포에서 잠시 머물다가 천천히 산을 넘어 로젠라우이로 가겠다고 했고, 나는 저녁에 그곳에서 그와 다시 만나기로 했다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 55},
+            {"tag": "peacefulness", "score": 30},
+            {"tag": "sadness", "score": 15}
+          ],
+          "top_tag": "tension",
+          "score_reason": "헤어져 각자 이동하고 다시 만나기로 한 약속이 불길한 분리를 예고한다."
+        },
+        {
+          "sentence_idx": 415,
+          "text": "그것이 이 세상에서 내가 본 그의 마지막 모습이었다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 55},
+            {"tag": "tension", "score": 40},
+            {"tag": "nostalgia", "score": 5}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "마지막 모습이었다는 사실이 비극적 이별을 암시해 슬픔이 강하다. 뒤이은 사건을 예고하는 긴장도 남는다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0019",
+      "start_sentence_idx": 416,
+      "end_sentence_idx": 457,
+      "gems": ["tension"],
+      "tags": ["dark"],
+      "mentioned_tracks": [],
+      "confidence": 95,
+      "confidence_reason": "가짜 편지와 사라진 홈즈, 두 줄의 발자국과 무너진 가장자리를 통해 살해 가능성이 드러난다. 공포, 충격, 절망이 연속적으로 고조된다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 418,
+          "text": "기억하건대 그 길을 따라 한 남자가 아주 빠르게 걷고 있었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 75},
+            {"tag": "wonder", "score": 15},
+            {"tag": "sadness", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "빠르게 걷는 정체불명의 남자가 뒤늦게 위협의 단서로 드러날 수 있어 불길함을 만든다."
+        },
+        {
+          "sentence_idx": 424,
+          "text": "그의 얼굴에 놀란 기색이 스쳤고, 그의 눈썹이 처음 꿈틀하는 순간 내 가슴속 심장이 납덩이처럼 내려앉았다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "sadness", "score": 8},
+            {"tag": "wonder", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "호텔 주인의 표정과 심장이 내려앉는 반응이 나쁜 소식의 도래를 강하게 예고한다."
+        },
+        {
+          "sentence_idx": 432,
+          "text": "두려움에 온몸이 저릿한 채로 나는 이미 마을 길을 달려 방금 내려온 오솔길로 향하고 있었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 95},
+            {"tag": "power", "score": 3},
+            {"tag": "sadness", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "온몸을 저리게 하는 두려움과 급히 달려가는 행동이 긴박한 공포를 드러낸다."
+        },
+        {
+          "sentence_idx": 440,
+          "text": "한쪽은 깎아지른 암벽이고 다른 쪽은 아찔한 낭떠러지인 폭 3피트의 그 오솔길에 남아 있다가 적에게 따라잡힌 것이다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 95},
+            {"tag": "sadness", "score": 3},
+            {"tag": "wonder", "score": 2}
+          ],
+          "top_tag": "tension",
+          "score_reason": "좁은 절벽길에서 적에게 따라잡혔다는 추론이 치명적 위험을 구체화한다."
+        },
+        {
+          "sentence_idx": 453,
+          "text": "길 끝에서 몇 야드 떨어진 곳의 흙은 온통 파헤쳐져 진창이 되어 있었고, 협곡 가장자리를 두른 나뭇가지와 고사리는 찢기고 짓밟혀 있었다.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 90},
+            {"tag": "sadness", "score": 7},
+            {"tag": "wonder", "score": 3}
+          ],
+          "top_tag": "tension",
+          "score_reason": "진창과 짓밟힌 식물이 몸싸움의 흔적을 보여 주며 추락의 공포를 뒷받침한다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0020",
+      "start_sentence_idx": 458,
+      "end_sentence_idx": 464,
+      "gems": ["sadness"],
+      "tags": ["melancholic"],
+      "mentioned_tracks": [],
+      "confidence": 96,
+      "confidence_reason": "홈즈가 남긴 담뱃갑과 편지를 통해 마지막 인사를 발견한다. 친구의 부재와 애틋한 기억이 집중되어 슬픔과 애도의 정서가 뚜렷하다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 458,
+          "text": "그러나 결국 나는 내 친구이자 동지에게서 마지막 인사를 받을 운명이었다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 85},
+            {"tag": "nostalgia", "score": 10},
+            {"tag": "tenderness", "score": 5}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "친구에게서 받는 ‘마지막 인사’가 이별과 애도를 직접 나타낸다."
+        },
+        {
+          "sentence_idx": 460,
+          "text": "그 바위 꼭대기에서 무언가 반짝이는 것이 눈에 띄었고, 손을 뻗어 보니 그가 늘 지니고 다니던 은제 담뱃갑이었다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 65},
+            {"tag": "nostalgia", "score": 25},
+            {"tag": "wonder", "score": 10}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "늘 지니던 물건의 발견이 부재를 실감하게 하며 슬픔을 불러온다."
+        },
+        {
+          "sentence_idx": 462,
+          "text": "펼쳐 보니 그의 수첩에서 뜯어낸 종이 세 장이었고, 나에게 쓴 것이었다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 60},
+            {"tag": "tenderness", "score": 25},
+            {"tag": "nostalgia", "score": 15}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "마지막으로 남겨진 편지가 발견되며 이별의 정서가 강해진다. 친구를 향한 애정도 담겨 있다."
+        },
+        {
+          "sentence_idx": 463,
+          "text": "마치 서재에서 쓴 것처럼 수신인이 정확하게 적혀 있고 필체가 단단하고 또렷했다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 55},
+            {"tag": "nostalgia", "score": 25},
+            {"tag": "tenderness", "score": 20}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "익숙한 필체가 생생한 친구의 모습을 떠올리게 하지만, 그가 남긴 마지막 글이라는 맥락이 슬픔을 앞세운다."
+        },
+        {
+          "sentence_idx": 464,
+          "text": "참으로 그다운 일이었다.",
+          "candidate_scores": [
+            {"tag": "nostalgia", "score": 40},
+            {"tag": "sadness", "score": 40},
+            {"tag": "tenderness", "score": 20}
+          ],
+          "top_tag": "nostalgia",
+          "score_reason": "홈즈다운 세심함을 회상하는 애정과 향수가 드러난다. 장면의 전체 정서는 마지막 인사를 둘러싼 슬픔이다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0021",
+      "start_sentence_idx": 465,
+      "end_sentence_idx": 481,
+      "gems": ["transcendence"],
+      "tags": ["emotional"],
+      "mentioned_tracks": [],
+      "confidence": 91,
+      "confidence_reason": "편지에서 홈즈는 적의 능력을 인정하면서도 사회의 해악을 끊고 친구를 보호하려는 희생을 받아들인다. 비극적이지만 숭고한 결의와 작별이 중심이다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 467,
+          "text": "그는 우리 사이에 남은 문제들을 마지막으로 매듭짓기 위해 내 준비가 끝나기를 기다려 주고 있네.",
+          "candidate_scores": [
+            {"tag": "tension", "score": 65},
+            {"tag": "transcendence", "score": 25},
+            {"tag": "sadness", "score": 10}
+          ],
+          "top_tag": "tension",
+          "score_reason": "마지막 대결이 기다리고 있다는 사실이 당장의 긴박함을 만든다. 장면 전체의 희생과 결의에 비하면 문장 자체는 긴장이 앞선다."
+        },
+        {
+          "sentence_idx": 469,
+          "text": "그 이야기를 들으니 내가 그의 능력을 아주 높이 평가했던 것이 틀리지 않았음을 확인하게 되는군.",
+          "candidate_scores": [
+            {"tag": "transcendence", "score": 55},
+            {"tag": "wonder", "score": 30},
+            {"tag": "tension", "score": 15}
+          ],
+          "top_tag": "transcendence",
+          "score_reason": "적의 능력을 인정하는 판단이 비범한 대결의 규모와 무게를 부각한다."
+        },
+        {
+          "sentence_idx": 470,
+          "text": "앞으로 그가 이 사회에 끼칠 해악을 내 손으로 끊어 낼 수 있게 되어 기쁘네.",
+          "candidate_scores": [
+            {"tag": "transcendence", "score": 80},
+            {"tag": "tension", "score": 15},
+            {"tag": "joyful_activation", "score": 5}
+          ],
+          "top_tag": "transcendence",
+          "score_reason": "사회에 해를 끼칠 악을 끊겠다는 사명과 그에 대한 기쁨이 숭고한 결의를 드러낸다."
+        },
+        {
+          "sentence_idx": 471,
+          "text": "다만 그 대가가 내 친구들, 특히 친애하는 왓슨, 자네에게 고통을 주게 될까 봐 걱정이네.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 50},
+            {"tag": "tenderness", "score": 30},
+            {"tag": "transcendence", "score": 20}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "친구에게 고통을 남길까 걱정하는 마음이 슬픔과 애정을 드러낸다. 장면의 큰 흐름은 희생을 받아들이는 숭고한 결의다."
+        },
+        {
+          "sentence_idx": 472,
+          "text": "하지만 이미 설명했듯이 내 경력은 어차피 고비에 이르렀고, 이보다 더 내게 어울리는 결말은 있을 수 없을 걸세.",
+          "candidate_scores": [
+            {"tag": "transcendence", "score": 75},
+            {"tag": "sadness", "score": 20},
+            {"tag": "peacefulness", "score": 5}
+          ],
+          "top_tag": "transcendence",
+          "score_reason": "자신의 결말을 사명에 어울리는 완성으로 받아들이며 비극을 넘어서는 결연함을 보인다."
+        }
+      ]
+    },
+    {
+      "id": "scene_0022",
+      "start_sentence_idx": 482,
+      "end_sentence_idx": 490,
+      "gems": ["sadness"],
+      "tags": ["melancholic"],
+      "mentioned_tracks": [],
+      "confidence": 91,
+      "confidence_reason": "두 사람의 죽음과 회수 불가능한 시신, 영원한 잠듦을 전하며 비극적 결말을 맺는다. 홈즈의 명예를 지키려는 회고에는 슬픔과 향수가 함께 있다.",
+      "evidence_sentences": [
+        {
+          "sentence_idx": 483,
+          "text": "전문가들이 조사한 결과, 두 사람의 육탄전은 그런 상황에서라면 그렇게 끝날 수밖에 없었듯이 서로 뒤엉킨 채 비틀거리며 떨어지는 것으로 끝났다는 데 의심의 여지가 거의 없다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 65},
+            {"tag": "tension", "score": 25},
+            {"tag": "wonder", "score": 10}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "두 사람이 함께 추락해 죽음에 이르렀음을 확인하는 문장으로 비극과 상실이 중심이다."
+        },
+        {
+          "sentence_idx": 484,
+          "text": "시신을 수습하려는 시도는 전혀 가망이 없었다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 80},
+            {"tag": "tension", "score": 15},
+            {"tag": "peacefulness", "score": 5}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "시신조차 되찾을 수 없다는 사실이 영원한 이별과 상실을 강조한다."
+        },
+        {
+          "sentence_idx": 485,
+          "text": "그리하여 그 소용돌이치는 물과 들끓는 거품의 무시무시한 가마솥 깊은 곳에, 당대의 가장 위험한 범죄자와 가장 뛰어난 법의 수호자가 영원히 잠들게 되었다.",
+          "candidate_scores": [
+            {"tag": "sadness", "score": 70},
+            {"tag": "tension", "score": 20},
+            {"tag": "transcendence", "score": 10}
+          ],
+          "top_tag": "sadness",
+          "score_reason": "두 인물의 죽음과 ‘영원히 잠들게 되었다’는 표현이 장엄하면서도 애도 어린 결말을 만든다."
+        },
+        {
+          "sentence_idx": 487,
+          "text": "일당에 관해서는, 홈즈가 모아 둔 증거가 그들의 조직을 얼마나 철저히 드러냈는지, 그리고 죽은 이의 손이 그들을 얼마나 무겁게 짓눌렀는지 대중도 기억할 것이다.",
+          "candidate_scores": [
+            {"tag": "transcendence", "score": 45},
+            {"tag": "sadness", "score": 40},
+            {"tag": "power", "score": 15}
+          ],
+          "top_tag": "transcendence",
+          "score_reason": "죽은 뒤에도 남은 증거가 정의를 이루었다는 점에서 사명 완수의 고양감이 있다. 하지만 장면의 마지막 정서는 애도에 가깝다."
+        },
+        {
+          "sentence_idx": 490,
+          "text": "그들은 내가 지금까지 알았던 사람 가운데 가장 훌륭하고 가장 현명한 사람이라고 언제까지나 여길 그 사람을 공격함으로써 그자의 명예를 되살리려 했다.",
+          "candidate_scores": [
+            {"tag": "nostalgia", "score": 45},
+            {"tag": "sadness", "score": 40},
+            {"tag": "transcendence", "score": 15}
+          ],
+          "top_tag": "nostalgia",
+          "score_reason": "홈즈에 대한 존경과 변함없는 기억이 회고적 향수를 만든다. 죽은 친구를 변호하는 맥락에서는 슬픔도 강하게 남는다."
+        }
+      ]
+    }
+  ]
+}

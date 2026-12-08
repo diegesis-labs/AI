@@ -1,0 +1,111 @@
+"""OpenAI API로 태그 4조건과 캡션 4조건을 실행하고 결과를 저장한다.
+
+사용법 (키트 폴더에서):
+  python 스크립트/run_experiment.py tags
+  python 스크립트/run_experiment.py captions
+
+- API 키는 환경 변수 OPENAI_API_KEY로만 넣는다(파일에 적지 않는다).
+- 조건마다 독립된 요청 1번씩 보낸다. 이미 결과가 있는 조건은 건너뛴다(--overwrite로 다시 실행).
+- 결과는 결과_API/ 폴더에 저장한다.
+"""
+import argparse, json, os, sys
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KIT = os.path.dirname(HERE)
+CONDITIONS = ["GEMS9", "GEMS-9-45", "GEMS-MTG", "FREE"]
+PRICE_IN, PRICE_OUT = 0.10, 0.50  # gpt-6-luna 표준 요금(달러/100만 토큰), 비용 추정용
+
+
+def strip_fence(t):
+    t = t.strip()
+    if t.startswith("```"):
+        t = t.split("\n", 1)[1] if "\n" in t else ""
+        if t.rstrip().endswith("```"):
+            t = t.rstrip()[:-3]
+    return t.strip()
+
+
+def call(client, model, effort, prompt):
+    r = client.responses.create(model=model, reasoning={"effort": effort}, input=prompt)
+    usage = r.usage.model_dump() if getattr(r, "usage", None) else None
+    meta = {
+        "model": getattr(r, "model", model),
+        "effort": effort,
+        "response_id": r.id,
+        "status": getattr(r, "status", None),
+        "incomplete_details": r.incomplete_details.model_dump() if getattr(r, "incomplete_details", None) else None,
+        "usage": usage,
+        "called_at": datetime.now(timezone.utc).isoformat(),
+    }
+    return r.output_text, meta
+
+
+def caption_prompt(run_path):
+    sys.path.insert(0, HERE)
+    from make_caption_prompt import build  # noqa
+    return build(run_path, os.path.join(KIT, "sentences.jsonl"), os.path.join(KIT, "2_캡션_프롬프트_틀.txt"))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("stage", choices=["tags", "captions"])
+    ap.add_argument("--conditions", nargs="+", default=CONDITIONS, choices=CONDITIONS)
+    ap.add_argument("--model", default="gpt-6-luna")
+    ap.add_argument("--effort", default="medium", choices=["none", "low", "medium", "high", "xhigh", "max"])
+    ap.add_argument("--overwrite", action="store_true")
+    a = ap.parse_args()
+
+    if not os.environ.get("OPENAI_API_KEY"):
+        sys.exit("OPENAI_API_KEY가 없습니다. 터미널에서 $env:OPENAI_API_KEY=\"sk-...\" 를 먼저 입력하세요.")
+    from openai import OpenAI
+    client = OpenAI(timeout=1800)
+
+    out_dir = os.path.join(KIT, "결과_API")
+    os.makedirs(out_dir, exist_ok=True)
+    total_in = total_out = 0
+
+    for c in a.conditions:
+        if a.stage == "tags":
+            out = os.path.join(out_dir, f"{c}.json")
+            prompt = open(os.path.join(KIT, "1_태그_프롬프트", f"{c}.txt"), encoding="utf-8").read()
+        else:
+            run = os.path.join(out_dir, f"{c}.json")
+            if not os.path.exists(run):
+                print(f"[{c}] 태그 결과({run})가 없어 건너뜀")
+                continue
+            out = os.path.join(out_dir, f"{c}.captions.json")
+            prompt = caption_prompt(run)
+            with open(os.path.join(out_dir, f"{c}.캡션프롬프트.txt"), "w", encoding="utf-8") as f:
+                f.write(prompt)
+
+        if os.path.exists(out) and not a.overwrite:
+            print(f"[{c}] 이미 있음 → 건너뜀 ({out}). 다시 하려면 --overwrite")
+            continue
+
+        print(f"[{c}] {a.stage} 실행 중... (몇 분 걸릴 수 있음)")
+        text, meta = call(client, a.model, a.effort, prompt)
+        meta.update({"condition": c, "stage": a.stage})
+        body = strip_fence(text)
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(body + "\n")
+        with open(out.replace(".json", ".meta.json"), "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+
+        try:
+            json.loads(body)
+            ok = "JSON 정상"
+        except Exception as e:
+            ok = f"JSON 읽기 실패: {e}"
+        u = meta["usage"] or {}
+        ti, to = u.get("input_tokens", 0) or 0, u.get("output_tokens", 0) or 0
+        total_in += ti
+        total_out += to
+        print(f"[{c}] 저장: {out} / {ok} / 상태 {meta['status']} / 입력 {ti} 출력 {to} 토큰")
+
+    cost = total_in / 1e6 * PRICE_IN + total_out / 1e6 * PRICE_OUT
+    print(f"이번 실행 예상 비용(표준 요금 기준): 약 ${cost:.4f}")
+
+
+if __name__ == "__main__":
+    main()
