@@ -1,6 +1,6 @@
 # GEMS9 결과
 
-원본: `GEMS9.json`, `GEMS9.captions.json`
+원본: `tags.json`, `captions.json`
 장면 14개
 
 ## 채점 기준 (모델이 정함)

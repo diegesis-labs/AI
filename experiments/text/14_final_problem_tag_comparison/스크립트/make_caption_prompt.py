@@ -1,6 +1,6 @@
 """1단계(태그) 실행 결과로 2단계(캡션) 프롬프트를 완성한다.
 
-  python 스크립트/make_caption_prompt.py --run 결과_API/GEMS9.json --out 결과_API/GEMS9.캡션프롬프트.txt
+  python 스크립트/make_caption_prompt.py --run 결과_API/GEMS9/tags.json --out 결과_API/GEMS9/captions.prompt.txt
 
 키트의 2_캡션_프롬프트_틀.txt를 읽어 {{SCENES}} 자리에 장면마다 id, 감정 태그, 본문을 넣는다.
 (run_experiment.py captions는 이 작업을 자동으로 하므로, 프롬프트만 따로 보고 싶을 때 쓴다.)

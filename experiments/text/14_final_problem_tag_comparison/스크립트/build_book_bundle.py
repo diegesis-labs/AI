@@ -2,12 +2,12 @@
 
 사용 예
   # 1) 캡션·임베딩 없이: 실험 결과만 규격 형태로 정리하고 검사 (zip은 만들지 않음)
-  python build_book_bundle.py --run GEMS-MTG.json --sentences sentences.jsonl \
-      --out out/GEMS-MTG --condition GEMS-MTG --model-name "gpt-..."
+  python 스크립트/build_book_bundle.py --run 결과_API/GEMS-MTG/tags.json --sentences sentences.jsonl \
+      --out 결과_API/GEMS-MTG/bundle_GEMS-MTG --condition GEMS-MTG --model-name "gpt-..."
 
   # 2) 캡션과 임베딩까지 준비됐을 때: 완전한 책 묶음 zip 생성
-  python build_book_bundle.py ... --captions GEMS-MTG.captions.json \
-      --embeddings scene_embeddings.muq-mulan.parquet --zip
+  python 스크립트/build_book_bundle.py ... --captions 결과_API/GEMS-MTG/captions.json \
+      --embeddings 결과_API/GEMS-MTG/scene_embeddings.muq-mulan.parquet --zip
 
 입력 파일
   --run         프롬프트의 출력 JSON ({"experiment": {...}, "scenes": [...]})

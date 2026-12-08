@@ -7,7 +7,10 @@
 
 - API 키는 환경 변수 OPENAI_API_KEY로만 넣는다(파일에 적지 않는다).
 - 조건마다 독립된 요청 1번씩 보낸다. 이미 결과가 있는 조건은 건너뛴다(--overwrite로 다시 실행).
-- 결과는 결과_API/ 폴더에 저장한다.
+- 결과는 결과_API/{조건}/ 폴더에 저장한다.
+    tags.json, tags.meta.json                          태그 결과와 호출 기록
+    captions.json, captions.meta.json, captions.prompt.txt   캡션 결과, 호출 기록, 보낸 프롬프트
+    captions_notag.json, captions_notag.meta.json, captions_notag.prompt.txt   태그 없는 캡션
 - 응답이 끊겼거나(status가 completed가 아님) JSON이 깨졌으면 {이름}.failed.json으로 따로 저장한다.
   이 파일은 결과로 쓰지 않으며, 다음 실행에서 그 조건을 다시 호출한다.
 """
@@ -76,27 +79,26 @@ def main():
     from openai import OpenAI
     client = OpenAI(timeout=1800)
 
-    out_dir = os.path.join(KIT, "결과_API")
-    os.makedirs(out_dir, exist_ok=True)
     total_in = total_out = 0
 
     for c in a.conditions:
+        out_dir = os.path.join(KIT, "결과_API", c)
+        os.makedirs(out_dir, exist_ok=True)
         if a.stage == "tags":
-            out = os.path.join(out_dir, f"{c}.json")
+            out = os.path.join(out_dir, "tags.json")
             prompt = open(os.path.join(KIT, "1_태그_프롬프트", f"{c}.txt"), encoding="utf-8").read()
         else:
-            run = os.path.join(out_dir, f"{c}.json")
+            run = os.path.join(out_dir, "tags.json")
             if not os.path.exists(run):
                 print(f"[{c}] 태그 결과({run})가 없어 건너뜀")
                 continue
             if a.stage == "captions":
-                out = os.path.join(out_dir, f"{c}.captions.json")
+                out = os.path.join(out_dir, "captions.json")
                 prompt = caption_prompt(run)
-                prompt_copy = os.path.join(out_dir, f"{c}.캡션프롬프트.txt")
             else:  # captions_notag: 같은 장면·본문에서 감정 태그 줄만 뺀다
-                out = os.path.join(out_dir, f"{c}.captions_notag.json")
+                out = os.path.join(out_dir, "captions_notag.json")
                 prompt = caption_prompt(run, include_tags=False)
-                prompt_copy = os.path.join(out_dir, f"{c}.캡션프롬프트_태그없음.txt")
+            prompt_copy = os.path.splitext(out)[0] + ".prompt.txt"
             with open(prompt_copy, "w", encoding="utf-8") as f:
                 f.write(prompt)
 

@@ -1,6 +1,6 @@
 # FREE 결과
 
-원본: `FREE.json`, `FREE.captions.json`
+원본: `tags.json`, `captions.json`
 장면 17개
 
 ## 채점 기준 (모델이 정함)

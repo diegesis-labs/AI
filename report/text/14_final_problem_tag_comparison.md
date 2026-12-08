@@ -194,6 +194,7 @@ experiments/text/14_final_problem_tag_comparison/
 │   ├─ GEMS-MTG.txt
 │   └─ FREE.txt
 ├─ 2_캡션_프롬프트_틀.txt       캡션 프롬프트 틀 (확정본). {{SCENES}} 자리를 스크립트가 채움
+├─ 2_캡션_프롬프트_틀_태그없음.txt  추가 실험용 캡션 틀. 위 틀에서 감정 태그 관련 문장만 뺌
 ├─ 스크립트/
 │   ├─ run_experiment.py        API로 태그·캡션 실행
 │   ├─ make_caption_prompt.py   태그 결과로 캡션 프롬프트만 따로 만들어 볼 때 사용
@@ -201,23 +202,28 @@ experiments/text/14_final_problem_tag_comparison/
 │   └─ show_results.py          결과를 사람이 읽기 좋은 Markdown으로 저장
 ├─ 결과(not_api)/               예비 실행 (ChatGPT 웹) — 보관용, 본 실험 아님
 └─ 결과_API/                    본 실험 결과 ← 보고서에 쓰는 것은 이쪽
+    ├─ GEMS9/                   조건마다 폴더 하나 (아래 6-1)
+    ├─ GEMS-9-45/
+    ├─ GEMS-MTG/
+    └─ FREE/
 ```
 
-### 6-1. `결과_API/` 안의 파일 (조건마다 같은 구성)
+### 6-1. `결과_API/{조건}/` 안의 파일 (조건마다 같은 구성)
 
 `{조건}` 자리에는 GEMS9, GEMS-9-45, GEMS-MTG, FREE가 들어갑니다.
 
 | 파일 | 무엇인가 |
 |---|---|
-| `{조건}.json` | **태그 결과 원본.** 모델이 돌려준 장면 나누기, 대표 태그, 확신도, 근거 문장, 채점 기준이 모두 들어 있음 |
-| `{조건}.meta.json` | 태그 호출 기록: 모델 이름, 추론 단계, 호출 시각, 사용 토큰 수, 완료 상태 |
-| `{조건}.캡션프롬프트.txt` | 태그 결과로 만든 캡션 프롬프트 (실제로 모델에 보낸 내용) |
-| `{조건}.captions.json` | **캡션 결과 원본.** 장면마다 영어 캡션 1개 |
-| `{조건}.captions.meta.json` | 캡션 호출 기록 (`meta.json`과 같은 형식) |
-| `{조건}.md` | **사람이 읽는 결과 화면.** `show_results.py`가 위의 태그·캡션 결과를 옮겨 적은 것. 채점 기준, 장면마다 태그·확신도와 이유·캡션, 근거 문장 5개(후보 점수, 최고 태그, 이유). VS Code에서 `Ctrl+Shift+V`로 미리보기 |
-| `묶음_{조건}/` | 검사 스크립트가 만든 **백엔드용 책 묶음** (아래 6-2) |
+| `tags.json` | **태그 결과 원본.** 모델이 돌려준 장면 나누기, 대표 태그, 확신도, 근거 문장, 채점 기준이 모두 들어 있음 |
+| `tags.meta.json` | 태그 호출 기록: 모델 이름, 추론 단계, 호출 시각, 사용 토큰 수, 완료 상태 |
+| `tags.md` | **사람이 읽는 결과 화면.** `show_results.py`가 태그·캡션 결과를 옮겨 적은 것. 채점 기준, 장면마다 태그·확신도와 이유·캡션, 근거 문장 5개(후보 점수, 최고 태그, 이유). VS Code에서 `Ctrl+Shift+V`로 미리보기 |
+| `captions.json` | **캡션 결과 원본.** 장면마다 영어 캡션 1개 |
+| `captions.meta.json` | 캡션 호출 기록 (`tags.meta.json`과 같은 형식) |
+| `captions.prompt.txt` | 태그 결과로 만든 캡션 프롬프트 (실제로 모델에 보낸 내용) |
+| `captions_notag.json`, `.meta.json`, `.prompt.txt` | 추가 실험: 감정 태그 없이 본문만 넘겨 만든 캡션, 호출 기록, 보낸 프롬프트 |
+| `bundle_{조건}/` | 검사 스크립트가 만든 **백엔드용 책 묶음** (아래 6-2) |
 
-### 6-2. `묶음_{조건}/` 폴더란?
+### 6-2. `bundle_{조건}/` 폴더란?
 
 Diegesis 백엔드는 책 한 권을 정해진 형식(AI_CONTRACT)으로 받습니다. `build_book_bundle.py`가 위의 원본 결과들을 **그 형식으로 바꿔 담고, 형식에 맞는지 검사**한 것이 이 폴더입니다.
 
@@ -228,7 +234,7 @@ Diegesis 백엔드는 책 한 권을 정해진 형식(AI_CONTRACT)으로 받습�
 | `scenes.jsonl` | **장면 목록.** 한 줄에 한 장면이며 아래 필드를 담음 |
 | `validation_report.txt` | 검사 결과. 적재를 막는 "규격 오류"와 기록용 "실험 규칙 경고"가 적혀 있음 |
 | `scene_embeddings.muq-mulan.parquet` | (아직 없음) 캡션을 음악 검색용 숫자 벡터로 바꾼 것 |
-| `묶음_{조건}.zip` | (아직 없음) 위 파일을 한데 묶은 최종 제출물. 규격 오류가 하나도 없을 때만 만들어짐 |
+| `bundle_{조건}.zip` | (아직 없음) 위 파일을 한데 묶은 최종 제출물. 규격 오류가 하나도 없을 때만 만들어짐 |
 
 `scenes.jsonl` 한 줄의 주요 필드:
 
@@ -263,7 +269,7 @@ ChatGPT 웹으로 돌린 결과를 보관한 곳입니다. GEMS9, GEMS-9-45, GEM
 ## 7. 앞으로 할 일
 
 ### 7-1. 남은 단계
-1. **MuQ-MuLan 임베딩**: 캡션 문장을 음악과 같은 공간의 숫자 벡터(512차원)로 바꿉니다. 그러면 이 벡터와 가까운 음악을 찾아 장면에 붙일 수 있습니다. 결과 파일은 `결과_API/{조건}.scene_embeddings.muq-mulan.parquet`입니다. **스크립트는 아직 없습니다.** 팀에 정해 둔 임베딩 방식이 있는지 먼저 확인이 필요합니다.
+1. **MuQ-MuLan 임베딩**: 캡션 문장을 음악과 같은 공간의 숫자 벡터(512차원)로 바꿉니다. 그러면 이 벡터와 가까운 음악을 찾아 장면에 붙일 수 있습니다. 결과 파일은 `결과_API/{조건}/scene_embeddings.muq-mulan.parquet`입니다. **스크립트는 아직 없습니다.** 팀에 정해 둔 임베딩 방식이 있는지 먼저 확인이 필요합니다.
 2. **책 묶음 zip**: 임베딩까지 넣어 검사를 다시 돌리고, 오류가 없으면 zip을 만듭니다.
 3. **조건 비교**: 사람 정성평가와 Jaccard로 비교합니다.
 
@@ -317,14 +323,17 @@ $env:OPENAI_API_KEY = "sk-본인_키"
 python 스크립트/run_experiment.py tags
 
 # 2. 검사 (예: GEMS9)
-python 스크립트/build_book_bundle.py --run 결과_API/GEMS9.json --sentences sentences.jsonl --out 결과_API/묶음_GEMS9 --condition GEMS9 --model-name "gpt-6-luna"
+python 스크립트/build_book_bundle.py --run 결과_API/GEMS9/tags.json --sentences sentences.jsonl --out 결과_API/GEMS9/bundle_GEMS9 --condition GEMS9 --model-name "gpt-6-luna"
 
 # 3. 캡션
 python 스크립트/run_experiment.py captions
 
 # 캡션을 넣고 다시 검사
-python 스크립트/build_book_bundle.py --run 결과_API/GEMS9.json --sentences sentences.jsonl --out 결과_API/묶음_GEMS9 --condition GEMS9 --model-name "gpt-6-luna" --captions 결과_API/GEMS9.captions.json
+python 스크립트/build_book_bundle.py --run 결과_API/GEMS9/tags.json --sentences sentences.jsonl --out 결과_API/GEMS9/bundle_GEMS9 --condition GEMS9 --model-name "gpt-6-luna" --captions 결과_API/GEMS9/captions.json
 
-# 결과를 읽기 좋은 Markdown으로 저장 (결과_API/GEMS9.md 등, API 호출 없음)
+# 결과를 읽기 좋은 Markdown으로 저장 (결과_API/GEMS9/tags.md 등, API 호출 없음)
 python 스크립트/show_results.py
+
+# 추가 실험: 감정 태그 없이 본문만 넘긴 캡션
+python 스크립트/run_experiment.py captions_notag
 ```

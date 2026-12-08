@@ -3,7 +3,7 @@
   python 스크립트/show_results.py              # 4조건 모두
   python 스크립트/show_results.py GEMS9 FREE   # 고른 조건만
 
-결과_API/{조건}.json(과 있으면 {조건}.captions.json)을 읽어 결과_API/{조건}.md를 만든다.
+결과_API/{조건}/tags.json(과 있으면 captions.json)을 읽어 결과_API/{조건}/tags.md를 만든다.
 결과 파일에 있는 필드를 그대로 옮길 뿐, 새로 계산하거나 판정하지 않는다.
 """
 import argparse
@@ -31,7 +31,7 @@ def render(condition, run, captions):
     exp = run.get("experiment", {})
     scenes = run.get("scenes", [])
     lines = [f"# {condition} 결과", ""]
-    lines.append(f"원본: `{condition}.json`" + (f", `{condition}.captions.json`" if captions else ""))
+    lines.append("원본: `tags.json`" + (", `captions.json`" if captions else ""))
     lines.append(f"장면 {len(scenes)}개")
     lines.append("")
 
@@ -74,15 +74,16 @@ def main():
     if unknown:
         ap.error(f"없는 조건: {', '.join(unknown)} (고를 수 있는 조건: {', '.join(CONDITIONS)})")
     for c in a.conditions or CONDITIONS:
-        run_path = os.path.join(RESULTS, f"{c}.json")
+        cond_dir = os.path.join(RESULTS, c)
+        run_path = os.path.join(cond_dir, "tags.json")
         if not os.path.exists(run_path):
             print(f"[{c}] {run_path}가 없어 건너뜀")
             continue
-        cap_path = os.path.join(RESULTS, f"{c}.captions.json")
+        cap_path = os.path.join(cond_dir, "captions.json")
         captions = {}
         if os.path.exists(cap_path):
             captions = {x["id"]: x["caption"] for x in load_json(cap_path).get("captions", [])}
-        out = os.path.join(RESULTS, f"{c}.md")
+        out = os.path.join(cond_dir, "tags.md")
         with open(out, "w", encoding="utf-8", newline="\n") as f:
             f.write(render(c, load_json(run_path), captions))
         print(f"[{c}] 저장: {out}")

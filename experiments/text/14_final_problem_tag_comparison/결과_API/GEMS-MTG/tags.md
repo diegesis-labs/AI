@@ -1,6 +1,6 @@
 # GEMS-MTG 결과
 
-원본: `GEMS-MTG.json`, `GEMS-MTG.captions.json`
+원본: `tags.json`, `captions.json`
 장면 22개
 
 ## 채점 기준 (모델이 정함)
