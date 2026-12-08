@@ -12,14 +12,22 @@
 
 구간 분할·임베딩·BE 묶음 생성은 이 스크립트의 범위가 아니다 (분할 코드가 is_instrumental 곡을 받아서 처리).
 
+데이터셋 (--dataset, 기본 moodtheme):
+  moodtheme  autotagging_moodtheme audio-low. 곡 목록·무드 태그는 autotagging_moodtheme.tsv,
+             보컬 태그 필터는 같은 곡의 raw_30s_cleantags.tsv 전체 태그(moodtheme TSV에는 무드 태그만 있음),
+             음원은 TSV 경로의 .mp3를 .low.mp3로 바꾼 파일. 출력에 moodtheme_tags 열 추가
+  raw_30s    raw_30s 고음질. 곡 목록·태그 모두 raw_30s_cleantags.tsv, 음원은 TSV 경로 그대로
+
 사용 예 (레포 루트에서):
   uv run python preprocessing/build_manifest.py --prefix 00/ --limit 5          # 5곡만 시험
   uv run python preprocessing/build_manifest.py --prefix 00/                    # 00/ 전체 (중단돼도 이어서 실행)
   uv run python preprocessing/build_manifest.py --prefix 00/ --rejudge --threshold 0.08   # 저장된 점수로 다시 판정
+  uv run python preprocessing/build_manifest.py --dataset raw_30s --prefix 00/  # raw_30s 고음질로 처리
 
 기본 경로 (설계 문서의 저장 구조):
-  data/meta/raw_30s_cleantags.tsv   MTG-Jamendo 메타데이터
-  data/raw/audio/00/123.mp3         원곡 (raw_30s tar를 푼 위치)
+  data/meta/autotagging_moodtheme.tsv   moodtheme 곡 목록·무드 태그
+  data/meta/raw_30s_cleantags.tsv       전체 태그 (보컬 태그 필터용)
+  data/raw/audio/00/123.low.mp3         음원 (tar를 푼 위치. raw_30s는 00/123.mp3)
 """
 import argparse, json, subprocess, sys, time
 from pathlib import Path
@@ -35,11 +43,19 @@ TEXTS = ['vocals, singing voice', 'instrumental background music']
 THRESHOLD = 0.0554        # experiments/music/2_vocal_detection.ipynb 7장: MUSDB train Youden 임계값 (MuQ 텍스트)
 SR = 24000                # MuQ-MuLan 입력 샘플링 레이트
 SEG = 10.0                # 보컬 검출 창 길이 = stride (초). 재생용 구간 분할과는 무관
+# 데이터셋별 기본값: 곡 목록 TSV, 보컬 태그 필터용 TSV(None이면 곡 목록 TSV의 태그), 음원 확장자
+DATASETS = {
+    'moodtheme': dict(tsv='data/meta/autotagging_moodtheme.tsv', tag_tsv='data/meta/raw_30s_cleantags.tsv', audio_ext='.low.mp3'),
+    'raw_30s': dict(tsv='data/meta/raw_30s_cleantags.tsv', tag_tsv=None, audio_ext='.mp3'),
+}
 
 # 실행 옵션 설정
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--tsv', type=Path, default=ROOT / 'data/meta/raw_30s_cleantags.tsv')
+    p.add_argument('--dataset', choices=list(DATASETS), default='moodtheme', help='아래 세 옵션의 기본값 묶음')
+    p.add_argument('--tsv', type=Path, help='곡 목록 TSV (기본: 데이터셋별)')
+    p.add_argument('--tag-tsv', type=Path, help='보컬 태그 필터에 쓸 전체 태그 TSV (기본: 데이터셋별)')
+    p.add_argument('--audio-ext', help="TSV 경로의 .mp3를 바꿀 확장자 (기본: moodtheme '.low.mp3', raw_30s '.mp3')")
     p.add_argument('--audio-root', type=Path, default=ROOT / 'data/raw/audio', help='TSV의 path(00/123.mp3)가 붙는 폴더')
     p.add_argument('--prefix', default='', help="이 문자열로 시작하는 path만 처리 (예: '00/')")
     p.add_argument('--out', type=Path, default=ROOT / 'data')
@@ -49,28 +65,51 @@ def parse_args():
     p.add_argument('--limit', type=int, default=None, help='앞에서부터 N곡만 (시험용)')
     p.add_argument('--rejudge', action='store_true', help='추론 없이 저장된 vocal_scores로 판정·Manifest만 다시 만듦')
     p.add_argument('--device', default=None, help='기본: mps → cuda → cpu')
-    return p.parse_args()
+    args = p.parse_args()
+    d = DATASETS[args.dataset]
+    args.tsv = args.tsv or ROOT / d['tsv']
+    if args.tag_tsv is None and d['tag_tsv']:
+        args.tag_tsv = ROOT / d['tag_tsv']
+    args.audio_ext = args.audio_ext or d['audio_ext']
+    return args
 
-# 메타데이터 읽기 및 1차 필터링
-def read_tracks(tsv, audio_root, prefix):
-    """audio_path는 레포 루트 기준 상대 경로로 저장 (팀원 PC에서도 같은 data/ 구조면 그대로 열림)"""
-    rows, missing = [], 0
+# TSV 읽기: {track_id: (path, duration, tags)}. 태그가 여러 개면 6번째 열 이후에 탭으로 이어진다
+def read_tsv(tsv):
     with open(tsv) as fh:
         next(fh)
-        for line in fh:
-            p = line.rstrip('\n').split('\t')
-            if not p[3].startswith(prefix):
-                continue
-            full = (audio_root / p[3]).resolve()
-            if not full.exists():
-                missing += 1
-                continue                               # 아직 내려받지 않은 폴더의 곡은 Manifest에서 뺀다
-            rel = full.relative_to(ROOT) if full.is_relative_to(ROOT) else full
-            rows.append(dict(track_id=p[0], audio_file=str(full), audio_path=str(rel),
-                             duration_tsv=float(p[4]), metadata_tags=p[5:]))
+        return {p[0]: (p[3], float(p[4]), p[5:]) for p in (line.rstrip('\n').split('\t') for line in fh)}
+
+# 메타데이터 읽기 및 1차 필터링
+def read_tracks(args):
+    """audio_path는 레포 루트 기준 상대 경로로 저장 (팀원 PC에서도 같은 data/ 구조면 그대로 열림)"""
+    meta = read_tsv(args.tsv)
+    full_tags = read_tsv(args.tag_tsv) if args.tag_tsv else {}
+    keep_subset_tags = args.dataset == 'moodtheme'
+    rows, missing, no_tags = [], 0, 0
+    for tid, (path, dur, tags) in meta.items():
+        if not path.startswith(args.prefix):
+            continue
+        full = (args.audio_root / path).with_suffix('')
+        full = full.with_name(full.name + args.audio_ext).resolve()   # 00/123.mp3 → 00/123.low.mp3
+        if not full.exists():
+            missing += 1
+            continue                                   # 아직 내려받지 않은 폴더의 곡은 Manifest에서 뺀다
+        rel = full.relative_to(ROOT) if full.is_relative_to(ROOT) else full
+        row = dict(track_id=tid, audio_file=str(full), audio_path=str(rel), duration_tsv=dur, metadata_tags=tags)
+        if args.tag_tsv:                               # 보컬 태그 필터는 전체 태그로 (없으면 가진 태그로만)
+            if tid in full_tags:
+                row['metadata_tags'] = full_tags[tid][2]
+            else:
+                no_tags += 1
+        if keep_subset_tags:
+            row['moodtheme_tags'] = tags
+        rows.append(row)
     if missing:
         print(f'오디오 파일이 없는 {missing}곡은 제외 (--audio-root 아래에 없음)', flush=True)
-    df = pd.DataFrame(rows, columns=['track_id', 'audio_file', 'audio_path', 'duration_tsv', 'metadata_tags'])
+    if no_tags:
+        print(f'[경고] {args.tag_tsv.name}에 없는 {no_tags}곡은 {args.tsv.name}의 태그로만 보컬 태그를 확인', flush=True)
+    cols = ['track_id', 'audio_file', 'audio_path', 'duration_tsv', 'metadata_tags'] + ['moodtheme_tags'] * keep_subset_tags
+    df = pd.DataFrame(rows, columns=cols)
     df['vocal_tag'] = df['metadata_tags'].map(lambda t: bool(VOCAL_TAGS & set(t))).astype(bool)
     return df
 
@@ -138,7 +177,7 @@ def judge(row, npz, args):
     out = dict(vocal_score_max=np.nan, vocal_run_max_sec=np.nan, vocal_sec=np.nan, n_windows=0)
     # 보컬 태그가 존재하면 오디오 점수 없이 바로 제외
     if row.vocal_tag:
-        return dict(out, duration_sec=row.duration_tsv, is_instrumental=False, filter_reason='metadata')
+        return dict(duration_sec=row.duration_tsv, **out, is_instrumental=False, filter_reason='metadata')   # 열 순서를 오디오 판정 곡과 맞춤
     # 구간별 보컬 여부 판단
     scores = npz['scores']
     flags = scores > args.threshold
@@ -161,7 +200,7 @@ def main():
     args = parse_args()
     score_dir, man_dir = args.out / 'vocal_scores', args.out / 'manifests'
     score_dir.mkdir(parents=True, exist_ok=True)
-    tracks = read_tracks(args.tsv, args.audio_root, args.prefix)
+    tracks = read_tracks(args)
     if args.limit:
         tracks = tracks.head(args.limit)
     if tracks.empty:
@@ -196,7 +235,8 @@ def main():
         npz = np.load(f) if f.exists() else None
         rows.append(dict(track_id=r.track_id, audio_path=r.audio_path, metadata_tags=list(r.metadata_tags),
                          **judge(r, npz, args), detector='muq-mulan-text', threshold=args.threshold,
-                         agg=args.agg if args.agg == 'max' else f'run>={args.min_run_sec:g}s'))
+                         agg=args.agg if args.agg == 'max' else f'run>={args.min_run_sec:g}s',
+                         **({'moodtheme_tags': list(r.moodtheme_tags)} if 'moodtheme_tags' in tracks.columns else {})))
     tdf = pd.DataFrame(rows)
     write_parquet(tdf, man_dir / 'tracks.parquet')
 

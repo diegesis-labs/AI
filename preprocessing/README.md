@@ -56,13 +56,25 @@ uv sync --locked --group muq-mulan --group vocal-filter   # 레포 루트에서.
 
 ```text
 data/
-├── meta/raw_30s_cleantags.tsv     # MTG-Jamendo 메타데이터
-└── raw/audio/00/1100.mp3 ...      # raw_30s tar(00.tar, 01.tar …)를 푼 폴더
+├── meta/autotagging_moodtheme.tsv   # mood/theme 서브셋 곡 목록·무드 태그
+├── meta/raw_30s_cleantags.tsv       # 전체 태그 (보컬 태그 필터용)
+└── raw/audio/00/7400.low.mp3 ...    # autotagging_moodtheme audio-low tar(00, 01 …)를 푼 폴더
 ```
 
-메타데이터는 태그 이름을 정리한 `raw_30s_cleantags.tsv`를 쓴다. 구간 임베딩 파이프라인(#12)이 쓰는 `raw_30s.tsv`와 곡 목록·경로는 같지만 태그가 조금 달라서, 00/에서 보컬 태그 곡이 cleantags 39곡, raw_30s 37곡이다. 8장의 실행 기록은 cleantags 기준이다.
+**데이터셋 (`--dataset`)**: 프로젝트가 쓰는 것은 mood/theme 서브셋이라 기본값이 `moodtheme`이다.
 
-다른 위치에 있으면 `--tsv`, `--audio-root`로 지정한다. 오디오 파일이 없는 곡(아직 내려받지 않은 폴더)은 자동으로 건너뛰고, 건너뛴 곡 수를 출력한다.
+| | `moodtheme` (기본) | `raw_30s` |
+|---|---|---|
+| 곡 목록 (`--tsv`) | `data/meta/autotagging_moodtheme.tsv` | `data/meta/raw_30s_cleantags.tsv` |
+| 보컬 태그 필터 (`--tag-tsv`) | `data/meta/raw_30s_cleantags.tsv`의 같은 곡 전체 태그 | 곡 목록 TSV의 태그 |
+| 음원 (`--audio-ext`) | TSV 경로 `00/7400.mp3` → `00/7400.low.mp3` | TSV 경로 그대로 |
+| 추가 열 | `moodtheme_tags` | 없음 |
+
+moodtheme TSV에는 무드·테마 태그만 있어서 `instrument---voice`, `genre---rap` 같은 보컬 태그로 거를 수 없다. 그래서 같은 트랙 ID의 전체 태그를 `raw_30s_cleantags.tsv`에서 가져와 거른다. moodtheme 18,486곡 모두 cleantags에 있다. 없는 곡이 있으면 경고를 출력하고 무드 태그로만 확인한다.
+
+태그 TSV는 태그 이름을 정리한 `raw_30s_cleantags.tsv`를 쓴다. 구간 임베딩 파이프라인(#12)이 쓰는 `raw_30s.tsv`와 곡 목록·경로는 같지만 태그가 조금 달라서, 00/에서 보컬 태그 곡이 cleantags 39곡, raw_30s 37곡이다. 8장의 실행 기록은 cleantags 기준이다.
+
+다른 위치에 있으면 `--tsv`, `--tag-tsv`, `--audio-root`로 지정한다. 오디오 파일이 없는 곡(아직 내려받지 않은 폴더)은 자동으로 건너뛰고, 건너뛴 곡 수를 출력한다.
 
 ## 4. 실행
 
@@ -74,7 +86,12 @@ uv run python preprocessing/build_manifest.py --prefix 00/ --limit 5
 
 # 2) 내려받은 곡 전체 처리. 중단돼도 다시 실행하면 점수가 있는 곡은 건너뛰고 이어서 한다
 uv run python preprocessing/build_manifest.py
+
+# raw_30s 고음질로 처리할 때
+uv run python preprocessing/build_manifest.py --dataset raw_30s --prefix 00/
 ```
+
+- **점수 캐시는 트랙 ID로만 찾는다.** 같은 `--out`에 다른 음질로 만든 `vocal_scores/{track_id}.npz`가 있으면 그 점수를 그대로 쓴다. 음질을 바꿔 다시 판정하려면 `--out`을 따로 둔다.
 
 - **소요 시간**: 노트북 측정에서 M1(8GB, MPS) 기준 MuQ 추론 시간은 곡 길이의 약 15%였다(RTF 0.154). 00/ 폴더(586곡, 37.8시간)라면 태그 제외 곡을 빼고 대략 5~6시간이다. CUDA GPU에서는 훨씬 빠르다.
 - **`--prefix`는 처리 범위만 줄이는 옵션이다.** Manifest는 실행할 때마다 *그 실행의 대상 곡*으로 새로 쓴다. 00/, 01/을 `--prefix`로 따로 돌렸다면 마지막에 `--prefix` 없이 한 번 더 실행해야 Manifest에 전체 곡이 들어간다. 이때 점수는 이미 있으므로 추론하지 않는다.
@@ -167,3 +184,12 @@ uv run python preprocessing/build_manifest.py --rejudge --agg run --min-run-sec 
 | **Instrumental (`is_instrumental`)** | **114곡 (5.9시간)** |
 | 보컬 태그로 제외 (`metadata`) | 8곡 |
 | 오디오 점수로 제외 (`audio`) | 80곡 |
+
+**audio-low와 고음질의 판정 차이 (확인 중)**: 스크립트를 moodtheme audio-low 파일로 직접 돌려 2곡을 고음질 점수와 비교했다.
+
+| 곡 | 고음질 점수 최댓값 | audio-low 점수 최댓값 | 판정 |
+|---|---|---|---|
+| `track_0012100` | 0.106 | 0.134 | 둘 다 보컬 |
+| `track_0013400` | 0.003 | 0.140 | 고음질은 통과, audio-low는 제외 |
+
+두 파일의 파형은 거의 같고(10초 구간 상관 0.9995) 음량만 audio-low가 0.707배다. 음량을 √2배로 맞춰도 점수가 그대로여서, 점수 차이는 음량이 아니라 압축 차이에서 온 것으로 보인다. 같은 파일을 다시 돌리면 점수가 정확히 같다(MPS에서 결정적). 2곡만 본 결과라 00/ 전체에서 판정이 얼마나 갈리는지는 아직 모른다.
