@@ -21,6 +21,8 @@ sentences.jsonl         책 묶음에 들어갈 문장 파일. 고치지 않는�
     captions.json, captions.meta.json            캡션 결과와 호출 기록
     captions.prompt.txt                          캡션 호출 때 실제로 보낸 프롬프트
     captions_notag.json, .meta.json, .prompt.txt 태그 없는 캡션(추가 실험)
+    captions_compare.md                          태그 있음/없음 캡션을 장면마다 나란히 놓은 표(show_results.py가 만듦)
+    captions_ko.json                             캡션의 한국어 번역(Claude가 붙인 참고용. 실험 결과 아님)
     bundle_GEMS9/                                검사 결과와 백엔드용 책 묶음
 
 [0. 준비 — 터미널을 열 때마다]
@@ -53,6 +55,9 @@ python 스크립트/show_results.py
 python 스크립트/run_experiment.py captions_notag
 - 태그가 캡션에 주는 영향을 보려는 실험이다. 3단계와 장면 경계·본문은 같고, 감정 태그 줄만 뺀다.
 - 결과_API/GEMS9/captions_notag.prompt.txt(보낸 프롬프트), captions_notag.json, captions_notag.meta.json 등이 생긴다.
+- 실행한 뒤 python 스크립트/show_results.py를 다시 실행하면 결과_API/GEMS9/captions_compare.md 등이 생긴다.
+  장면마다 넘긴 태그, 태그 있음 캡션, 태그 없음 캡션이 한 줄에 나란히 있다.
+  captions_ko.json이 있으면 각 캡션 아래에 (번역)이 붙는다. 캡션을 다시 실행했으면 번역도 새로 만들어야 한다.
 
 [4. 임베딩]
 - 각 조건의 캡션을 MuQ-MuLan(muq-mulan, 512차원)으로 임베딩해 parquet 파일로 만든다.

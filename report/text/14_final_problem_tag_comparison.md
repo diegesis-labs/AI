@@ -221,6 +221,8 @@ experiments/text/14_final_problem_tag_comparison/
 | `captions.meta.json` | 캡션 호출 기록 (`tags.meta.json`과 같은 형식) |
 | `captions.prompt.txt` | 태그 결과로 만든 캡션 프롬프트 (실제로 모델에 보낸 내용) |
 | `captions_notag.json`, `.meta.json`, `.prompt.txt` | 추가 실험: 감정 태그 없이 본문만 넘겨 만든 캡션, 호출 기록, 보낸 프롬프트 |
+| `captions_compare.md` | 추가 실험 비교 화면. `show_results.py`가 장면마다 넘긴 태그, 태그 있음 캡션, 태그 없음 캡션을 표 한 줄에 나란히 옮겨 적은 것. 각 캡션 아래에 한국어 번역이 붙음 |
+| `captions_ko.json` | 캡션의 한국어 번역. Claude가 붙인 **참고용**이며 실험 모델의 출력이 아님. 비교·평가에는 영어 원문을 씀 |
 | `bundle_{조건}/` | 검사 스크립트가 만든 **백엔드용 책 묶음** (아래 6-2) |
 
 ### 6-2. `bundle_{조건}/` 폴더란?
