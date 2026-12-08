@@ -13,3 +13,8 @@ muq-mulan = [
     "muq==0.1.0",
     "transformers==4.57.6",
 ]
+vocal-filter = [
+    "pandas==3.1.1",
+    "pyarrow==26.0.1",
+    "static-ffmpeg==3.0",
+]
