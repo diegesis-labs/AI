@@ -156,7 +156,11 @@ uv run python preprocessing/build_manifest.py --rejudge --agg run --min-run-sec 
 
 ### autotagging_moodtheme audio-low 00/ (202곡, 2026-12-08)
 
-`autotagging_moodtheme_audio-low-00.tar`의 202곡은 모두 위 raw_30s 00/ 586곡에 들어 있는 곡이다(트랙 ID 기준으로 확인). 그래서 다시 추론하지 않고, raw_30s 판정에서 이 202곡만 골라 `data/manifests/tracks_moodtheme00.parquet`로 저장했다. 열은 `tracks.parquet`와 같고, 무드·테마 태그 `moodtheme_tags` 열을 더했다. 판정은 원음질(raw_30s) 오디오 기준이고 `audio_path`도 raw_30s 원곡을 가리킨다.
+프로젝트에서 실제로 쓰는 데이터는 MTG-Jamendo의 mood/theme 서브셋이다. `autotagging_moodtheme_audio-low-00.tar`의 202곡은 모두 위 raw_30s 00/ 586곡에 들어 있는 곡이다(트랙 ID 기준으로 확인). 그래서 다시 추론하지 않고 raw_30s 판정에서 이 202곡만 골라 팀 공유용 묶음 `vocal_filter_moodtheme00_20261208.zip`(Google Drive `diegesis/Reference`)을 만들었다.
+
+- `manifests/tracks.parquet`: 202곡. 열은 위와 같고 무드·테마 태그 `moodtheme_tags` 열을 더했다. `audio_path`는 audio-low 파일(`data/raw/audio/00/7400.low.mp3`)을 가리킨다.
+- `vocal_scores/`: 오디오로 판정한 194곡.
+- 판정, `duration_sec`, 점수·임베딩은 같은 곡의 고음질(raw_30s) 오디오 기준이다. audio-low로 다시 뽑은 임베딩과는 미세하게 다를 수 있다.
 
 | 구분 | 곡 수 |
 |---|---|
