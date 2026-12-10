@@ -1,0 +1,20 @@
+{
+  "output": "{\"verdict\":\"A\",\"reason_ko\":\"A는 양측의 대결이 모리아티의 위협으로 험악해지는 흐름과 홈스의 일관된 태도를 잘 짚는다. B의 홈스가 점차 더 강경해진다는 표현은 처음부터 단호한 본문에 덜 부합한다.\",\"factual_errors_a_ko\":[],\"factual_errors_b_ko\":[],\"evidence_sentence_ids\":[53,71,87]}",
+  "model": "gpt-6.1-terra",
+  "usage": {
+    "input_tokens": 1112,
+    "input_tokens_details": {
+      "cache_write_tokens": 1109,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1109
+      }
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+      "reasoning_tokens": 60
+    },
+    "total_tokens": 1283
+  }
+}

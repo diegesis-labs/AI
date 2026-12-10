@@ -1,0 +1,20 @@
+{
+  "output": "{\"verdict\":\"B\",\"reason_ko\":\"B는 면담 뒤의 불쾌감과 부하들을 통한 공격에 대한 확신을 구분한다. A는 공격 경로에 대한 확신이 말투에서 비롯된 것처럼 인과관계를 덧붙인다.\",\"factual_errors_a_ko\":[\"모리아티의 말투가 부하들의 공격을 확신하게 했다고 서술하지만, 화자는 별도의 확실한 증거가 있다고 말한다.\"],\"factual_errors_b_ko\":[],\"evidence_sentence_ids\":[91,93,94]}",
+  "model": "gpt-6.1-terra",
+  "usage": {
+    "input_tokens": 360,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 256,
+    "output_tokens_details": {
+      "reasoning_tokens": 123
+    },
+    "total_tokens": 616
+  }
+}

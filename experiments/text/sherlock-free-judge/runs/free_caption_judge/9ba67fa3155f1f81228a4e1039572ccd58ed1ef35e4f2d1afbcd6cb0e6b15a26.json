@@ -1,0 +1,20 @@
+{
+  "output": "{\"verdict\":\"TIE\",\"reason_ko\":\"두 캡션 모두 홈스의 감탄과 수사 막바지의 긴장을 구체적으로 포착하며 사실 오류가 없다. B는 공포가 감탄으로 바뀌는 감정을 더 직접적으로 반영하고, A는 포위망 완성을 앞둔 긴장에 초점을 두지만 둘 다 본문에 근거한다.\",\"factual_errors_a_ko\":[],\"factual_errors_b_ko\":[],\"evidence_sentence_ids\":[19,29,31]}",
+  "model": "gpt-6.1-sol",
+  "usage": {
+    "input_tokens": 690,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+      "reasoning_tokens": 47
+    },
+    "total_tokens": 861
+  }
+}

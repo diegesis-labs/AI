@@ -1,0 +1,70 @@
+{
+  "source_run": "20261209T063524Z-d5b9f8f3",
+  "sentences_sha256": "3bbdd3e51669bfd875e7f195405bb6b0e1b0fcaef51c22f3b83be6bd40407534",
+  "segments": [
+    {
+      "start_sentence": 0,
+      "end_sentence": 3,
+      "emotion_tags": [
+        "curiosity",
+        "determination"
+      ]
+    },
+    {
+      "start_sentence": 4,
+      "end_sentence": 16,
+      "emotion_tags": [
+        "awe",
+        "foreboding"
+      ]
+    },
+    {
+      "start_sentence": 17,
+      "end_sentence": 31,
+      "emotion_tags": [
+        "tension",
+        "admiration"
+      ]
+    },
+    {
+      "start_sentence": 32,
+      "end_sentence": 45,
+      "emotion_tags": [
+        "alarm",
+        "tension"
+      ]
+    },
+    {
+      "start_sentence": 46,
+      "end_sentence": 88,
+      "emotion_tags": [
+        "defiance",
+        "threat"
+      ]
+    },
+    {
+      "start_sentence": 89,
+      "end_sentence": 94,
+      "emotion_tags": [
+        "unease",
+        "caution"
+      ]
+    },
+    {
+      "start_sentence": 95,
+      "end_sentence": 108,
+      "emotion_tags": [
+        "danger",
+        "suspense"
+      ]
+    },
+    {
+      "start_sentence": 109,
+      "end_sentence": 117,
+      "emotion_tags": [
+        "concern",
+        "resolve"
+      ]
+    }
+  ]
+}

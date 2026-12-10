@@ -1,0 +1,20 @@
+{
+  "output": "{\"verdict\":\"A\",\"reason_ko\":\"A는 침착한 회상에서 경계심으로 이어지는 흐름을 셔터와 출구 선택에 구체적으로 연결한다. B의 긴장감 묘사는 더 일반적이고, 떠나는 방식도 과장한다.\",\"factual_errors_a_ko\":[],\"factual_errors_b_ko\":[\"홈스는 눈에 띄지 않는 출구를 요청했지, 반드시 남몰래 떠나야 한다고 말하지는 않았다.\"],\"evidence_sentence_ids\":[104,107,108]}",
+  "model": "gpt-6.1-terra",
+  "usage": {
+    "input_tokens": 672,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 281,
+    "output_tokens_details": {
+      "reasoning_tokens": 153
+    },
+    "total_tokens": 953
+  }
+}
