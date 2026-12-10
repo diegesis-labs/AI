@@ -29,3 +29,10 @@ jobs:
             printf 'Remove tracked local data or environment files:\n%s\n%s\n' "$tracked_data" "$tracked_env"
             exit 1
           fi
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.12.21"
+
+      - name: Check uv lockfile
+        run: uv lock --check --python 3.12
