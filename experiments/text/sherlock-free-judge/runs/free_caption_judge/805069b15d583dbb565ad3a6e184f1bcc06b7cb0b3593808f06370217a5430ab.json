@@ -1,0 +1,20 @@
+{
+  "output": "{\"verdict\":\"BOTH_WEAK\",\"reason_ko\":\"두 캡션 모두 놀람에서 경계와 결의로 이어지는 흐름은 대체로 뒷받침되지만, 행동의 주체를 왓슨으로 잘못 지목했다.\",\"factual_errors_a_ko\":[\"모리아티를 맞고 권총을 꺼낸 화자는 왓슨이 아니라 왓슨에게 말하는 인물이다.\"],\"factual_errors_b_ko\":[\"모리아티의 위험을 알아채고 권총을 꺼낸 화자는 왓슨이 아니라 왓슨에게 말하는 인물이다.\"],\"evidence_sentence_ids\":[33,43,45]}",
+  "model": "gpt-6.1-terra",
+  "usage": {
+    "input_tokens": 601,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 201,
+    "output_tokens_details": {
+      "reasoning_tokens": 46
+    },
+    "total_tokens": 802
+  }
+}

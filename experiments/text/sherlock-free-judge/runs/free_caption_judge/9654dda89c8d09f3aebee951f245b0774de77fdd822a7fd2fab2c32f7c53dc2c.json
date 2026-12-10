@@ -1,0 +1,20 @@
+{
+  "output": "{\"verdict\":\"TIE\",\"reason_ko\":\"두 캡션 모두 세 차례의 공격에 대한 홈스의 설명과 은밀한 퇴장을 원하는 이유를 충실히 요약한다. A의 경계심은 덧문을 닫고 다른 출구를 요청한 행동에, B의 긴장과 위험은 연속된 공격에 근거한다. B의 모리아티 연루 표현은 홈스의 확신을 요약한 것으로, 중대한 사실 오류는 아니다.\",\"factual_errors_a_ko\":[],\"factual_errors_b_ko\":[],\"evidence_sentence_ids\":[101,107,108]}",
+  "model": "gpt-6.1-sol",
+  "usage": {
+    "input_tokens": 672,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 209,
+    "output_tokens_details": {
+      "reasoning_tokens": 64
+    },
+    "total_tokens": 881
+  }
+}

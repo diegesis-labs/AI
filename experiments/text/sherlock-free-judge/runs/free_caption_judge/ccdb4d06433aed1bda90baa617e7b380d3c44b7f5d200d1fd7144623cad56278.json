@@ -1,0 +1,20 @@
+{
+  "output": "{\n  \"verdict\": \"B\",\n  \"reason_ko\": \"B는 말투가 남긴 불쾌감과 대리인들의 공격에 대한 확신을 구분해 원문의 정서 흐름을 충실히 요약한다. A는 그 확신까지 모리아티의 말투에서 비롯된 것처럼 연결하지만, 원문은 별도의 증거를 근거로 제시한다.\",\n  \"factual_errors_a_ko\": [\n    \"대리인들이 공격하리라는 확신의 근거를 모리아티의 말투로 돌린다. 원문에서는 확실한 증거가 있다고 설명한다.\"\n  ],\n  \"factual_errors_b_ko\": [],\n  \"evidence_sentence_ids\": [91, 93, 94]\n}",
+  "model": "gpt-6.1-sol",
+  "usage": {
+    "input_tokens": 360,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 273,
+    "output_tokens_details": {
+      "reasoning_tokens": 94
+    },
+    "total_tokens": 633
+  }
+}

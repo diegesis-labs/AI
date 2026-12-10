@@ -1,0 +1,20 @@
+{
+  "output": "{\"verdict\":\"A\",\"reason_ko\":\"A는 화자의 깊어진 존경에서 친구의 침착한 계획 설명으로 이어지는 흐름을 구체적으로 짚는다. B의 동행 수락은 정확하지만, 친구가 경찰을 피해 도주해야 한다는 설명은 원문과 다르다.\",\"factual_errors_a_ko\":[],\"factual_errors_b_ko\":[\"경찰이 행동에 나설 수 있을 때까지 잠시 떠나려는 계획을 경찰을 피하려는 것으로 잘못 설명했다.\"],\"evidence_sentence_ids\":[109,114,117]}",
+  "model": "gpt-6.1-sol",
+  "usage": {
+    "input_tokens": 459,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 193,
+    "output_tokens_details": {
+      "reasoning_tokens": 59
+    },
+    "total_tokens": 652
+  }
+}

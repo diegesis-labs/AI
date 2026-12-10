@@ -1,0 +1,20 @@
+{
+  "output": "{\"verdict\":\"BOTH_WEAK\",\"reason_ko\":\"두 캡션 모두 모리아티와 대면하고 권총을 다룬 인물을 왓슨으로 잘못 지목한다. 실제로는 왓슨에게 경험을 말하는 화자다. 긴장과 경계의 흐름은 대체로 근거가 있으며, B의 무기로 인한 안도감도 뒷받침되지만 공통된 인물 오류가 중대하다.\",\"factual_errors_a_ko\":[\"놀라고 권총을 숨겼다가 탁자에 놓은 인물을 왓슨으로 오인했다.\"],\"factual_errors_b_ko\":[\"위험을 인식하고 권총을 꺼내 놓은 뒤 안도한 인물을 왓슨으로 오인했다.\"],\"evidence_sentence_ids\":[33,43,45]}",
+  "model": "gpt-6.1-sol",
+  "usage": {
+    "input_tokens": 601,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 189,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 790
+  }
+}

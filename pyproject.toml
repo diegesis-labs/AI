@@ -33,3 +33,9 @@ text = [
     "openai==3.66.0",
     "pypdf==7.3.1",
 ]
+
+# 실험 노트북 실행 및 저장 결과 확인
+notebook = [
+    "ipykernel==7.4.0",
+    "python-dotenv==1.2.4",
+]

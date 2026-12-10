@@ -1,0 +1,26 @@
+{
+  "caption": "Sherlock’s long-standing curiosity hardens into determination as he follows the hidden force behind varied crimes through a thousand windings to Moriarty.",
+  "response_id": "resp_039d50fbc1778387016b1aa6960cf087d092abeaa46507206f",
+  "resolved_model": "gpt-6-luna",
+  "settings": {
+    "model": "gpt-6-luna",
+    "effort": null
+  },
+  "prompt": "Read the novel excerpt and write exactly one English sentence that captures the emotional flow and the concrete narrative cue that creates it. Use only interpretations supported by the excerpt. If optional tags are supplied, consider them when supported by the text. Return only the caption sentence.\n\n[Novel excerpt]\n\"As you are aware, Watson, there is no one who knows the higher criminal world of London so well as I do. For years past I have continually been conscious of some power behind the malefactor, some deep organizing power which forever stands in the way of the law, and throws its shield over the wrong-doer. Again and again in cases of the most varying sorts—forgery cases, robberies, murders—I have felt the presence of this force, and I have deduced its action in many of those undiscovered crimes in which I have not been personally consulted. For years I have endeavored to break through the veil which shrouded it, and at last the time came when I seized my thread and followed it, until it led me, after a thousand cunning windings, to ex-Professor Moriarty of mathematical celebrity.\n\n[Optional emotion tags]\n[\"curiosity\", \"determination\"]",
+  "usage": {
+    "input_tokens": 246,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 83,
+    "output_tokens_details": {
+      "reasoning_tokens": 49
+    },
+    "total_tokens": 329
+  }
+}

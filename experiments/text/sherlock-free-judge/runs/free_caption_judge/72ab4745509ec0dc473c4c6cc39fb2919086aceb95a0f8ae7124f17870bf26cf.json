@@ -1,0 +1,20 @@
+{
+  "output": "{\"verdict\":\"A\",\"reason_ko\":\"A는 오랜 추적의 답답함에서 마침내 배후를 밝혀낸 만족감으로의 전환을 포착해, 수년간의 노력과 최종 발견이라는 흐름에 더 잘 부합한다. B도 사실관계는 맞지만, 호기심이 결의로 굳어진다는 변화는 이미 오랫동안 추적에 매진해 왔다는 서술에서 뚜렷이 뒷받침되지 않는다.\",\"factual_errors_a_ko\":[],\"factual_errors_b_ko\":[],\"evidence_sentence_ids\":[1,2,3]}",
+  "model": "gpt-6.1-sol",
+  "usage": {
+    "input_tokens": 417,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 208,
+    "output_tokens_details": {
+      "reasoning_tokens": 60
+    },
+    "total_tokens": 625
+  }
+}

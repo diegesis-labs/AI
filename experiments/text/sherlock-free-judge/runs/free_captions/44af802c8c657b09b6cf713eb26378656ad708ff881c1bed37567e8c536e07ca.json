@@ -1,0 +1,26 @@
+{
+  "caption": "The narrator’s unease hardens into caution after Moriarty’s soft, precise speech leaves an unsettling impression of sincerity and convinces him that an attack will come through the professor’s agents.",
+  "response_id": "resp_06ce749aee5a1165016b1aa6a6ea5887d0966618f343e5bd98",
+  "resolved_model": "gpt-6-luna",
+  "settings": {
+    "model": "gpt-6-luna",
+    "effort": null
+  },
+  "prompt": "Read the novel excerpt and write exactly one English sentence that captures the emotional flow and the concrete narrative cue that creates it. Use only interpretations supported by the excerpt. If optional tags are supplied, consider them when supported by the text. Return only the caption sentence.\n\n[Novel excerpt]\n\"That was my singular interview with Professor Moriarty. I confess that it left an unpleasant effect upon my mind. His soft, precise fashion of speech leaves a conviction of sincerity which a mere bully could not produce. Of course, you will say: 'Why not take police precautions against him?' the reason is that I am well convinced that it is from his agents the blow will fall. I have the best proofs that it would be so.\"\n\n[Optional emotion tags]\n[\"unease\", \"caution\"]",
+  "usage": {
+    "input_tokens": 164,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 101,
+    "output_tokens_details": {
+      "reasoning_tokens": 57
+    },
+    "total_tokens": 265
+  }
+}

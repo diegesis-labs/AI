@@ -1,0 +1,26 @@
+{
+  "caption": "Concern gives way to willing resolve as his friend calmly explains that he must evade the police for a few days and invites him to the Continent, and he agrees to go.",
+  "response_id": "resp_0e73258735faadf9016b1aa6ad7e4887d087d7cfa45f49b71c",
+  "resolved_model": "gpt-6-luna",
+  "settings": {
+    "model": "gpt-6-luna",
+    "effort": null
+  },
+  "prompt": "Read the novel excerpt and write exactly one English sentence that captures the emotional flow and the concrete narrative cue that creates it. Use only interpretations supported by the excerpt. If optional tags are supplied, consider them when supported by the text. Return only the caption sentence.\n\n[Novel excerpt]\nI had often admired my friend's courage, but never more than now, as he sat quietly checking off a series of incidents which must have combined to make up a day of horror. \"You will spend the night here?\" I said. \"No, my friend, you might find me a dangerous guest. I have my plans laid, and all will be well. Matters have gone so far now that they can move without my help as far as the arrest goes, though my presence is necessary for a conviction. It is obvious, therefore, that I cannot do better than get away for the few days which remain before the police are at liberty to act. It would be a great pleasure to me, therefore, if you could come on to the Continent with me.\" \"The practice is quiet,\" said I, \"and I have an accommodating neighbor. I should be glad to come.\"\n\n[Optional emotion tags]\n[\"concern\", \"resolve\"]",
+  "usage": {
+    "input_tokens": 252,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 144,
+    "output_tokens_details": {
+      "reasoning_tokens": 103
+    },
+    "total_tokens": 396
+  }
+}

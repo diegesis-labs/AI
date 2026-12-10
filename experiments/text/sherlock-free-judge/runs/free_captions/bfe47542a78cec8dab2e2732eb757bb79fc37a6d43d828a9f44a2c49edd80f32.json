@@ -1,0 +1,26 @@
+{
+  "caption": "Watson’s startled unease sharpens into wary resolve as he recognizes Moriarty’s danger, draws his revolver, and feels reassured by having it cocked on the table despite Moriarty’s unsettling smile.",
+  "response_id": "resp_081ac4596deb7ec6016b1aa69de69887d0abcda506fa8c9be1",
+  "resolved_model": "gpt-6-luna",
+  "settings": {
+    "model": "gpt-6-luna",
+    "effort": null
+  },
+  "prompt": "Read the novel excerpt and write exactly one English sentence that captures the emotional flow and the concrete narrative cue that creates it. Use only interpretations supported by the excerpt. If optional tags are supplied, consider them when supported by the text. Return only the caption sentence.\n\n[Novel excerpt]\nI was sitting in my room thinking the matter over, when the door opened and Professor Moriarty stood before me. \"My nerves are fairly proof, Watson, but I must confess to a start when I saw the very man who had been so much in my thoughts standing there on my threshhold. His appearance was quite familiar to me. He is extremely tall and thin, his forehead domes out in a white curve, and his two eyes are deeply sunken in his head. He is clean-shaven, pale, and ascetic-looking, retaining something of the professor in his features. His shoulders are rounded from much study, and his face protrudes forward, and is forever slowly oscillating from side to side in a curiously reptilian fashion. He peered at me with great curiosity in his puckered eyes. \"'You have less frontal development than I should have expected,' said he, at last. 'It is a dangerous habit to finger loaded firearms in the pocket of one's dressing-gown.' \"The fact is that upon his entrance I had instantly recognized the extreme personal danger in which I lay. The only conceivable escape for him lay in silencing my tongue. In an instant I had slipped the revolver from the drawer into my pocket, and was covering him through the cloth. At his remark I drew the weapon out and laid it cocked upon the table. He still smiled and blinked, but there was something about his eyes which made me feel very glad that I had it there",
+  "usage": {
+    "input_tokens": 365,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      }
+    },
+    "output_tokens": 130,
+    "output_tokens_details": {
+      "reasoning_tokens": 81
+    },
+    "total_tokens": 495
+  }
+}

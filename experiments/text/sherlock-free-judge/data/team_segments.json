@@ -1,0 +1,20 @@
+[
+  {
+    "start_sentence": 0,
+    "end_sentence": 31,
+    "label": "불안함",
+    "pdf_marker": 2
+  },
+  {
+    "start_sentence": 32,
+    "end_sentence": 108,
+    "label": "위험",
+    "pdf_marker": 3
+  },
+  {
+    "start_sentence": 109,
+    "end_sentence": 117,
+    "label": "긴박",
+    "pdf_marker": 4
+  }
+]
