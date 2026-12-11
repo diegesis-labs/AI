@@ -1,15 +1,46 @@
 [project]
 name = "diegesis-ai"
 version = "0.1.0"
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.12,<3.13"
+
+# 양 팀 공통 데이터 및 음원 처리
 dependencies = [
     "librosa==0.11.0",
     "numpy==2.4.6",
+    "pyarrow==26.0.1",
     "soundfile==0.14.0",
 ]
 
 [dependency-groups]
+
+# 양 팀 공통 음원·텍스트 임베딩
 muq-mulan = [
     "muq==0.1.0",
+    "torch==2.15.0",
+    "torchaudio==2.11.1",
     "transformers==4.57.6",
 ]
+
+# 음악팀 구간 분할과 YAML 설정 읽기
+music = [
+    { include-group = "muq-mulan" },
+    "all-in-one-infer",
+    "pyyaml==6.0.4",
+]
+
+# 텍스트팀 GPT 호출, PDF 처리, .env 로딩
+text = [
+    { include-group = "muq-mulan" },
+    "openai==3.66.0",
+    "pypdf==7.3.1",
+    "python-dotenv==1.2.4",
+]
+
+# VS Code에서 로컬 .venv를 노트북 커널로 사용할 때
+notebook = [
+    "ipykernel==7.4.0",
+]
+
+[tool.uv.sources.all-in-one-infer]
+git = "https://github.com/openmirlab/all-in-one-infer.git"
+rev = "c83bc00800fe5e6edf568ace427fd35587d7d567"
