@@ -1,11 +1,58 @@
-# 보컬 곡 필터링 → Track Manifest 생성 (`build_manifest.py`)
+# 보컬 곡 검출·제외 (Issue #2)
 
-MTG-Jamendo 원곡 중 **보컬이 있는 곡을 통째로 제외**하고, 곡마다 판정 결과를 담은 Track Manifest(`tracks.parquet`)를 만든다.
-설계는 `음악 데이터 전처리: 보컬 필터링 및 Manifest 설계` 문서를 따르고, 검출 방법을 고른 근거는 [`experiments/music/2_vocal_detection.ipynb`](../experiments/music/2_vocal_detection.ipynb)에 있다.
+- 관련 Issue: #2 (음원 세그먼트 준비 중 보컬 곡 제외 단계)
+- 노트북: [`vocal_detection.ipynb`](vocal_detection.ipynb)
+- 적용 코드: [`src/diegesis_ai/music/vocal_filter.py`](../../../src/diegesis_ai/music/vocal_filter.py) (사용법은 아래 [적용 스크립트](#적용-스크립트))
+
+## 목적
+
+소설 BGM에는 보컬이 없는 곡만 쓴다. 검색된 10초 구간에 보컬이 없어도 원곡을 재생하다 보컬이 나올 수 있으므로, 보컬이 있는 곡을 **곡째로** 데이터셋에서 뺀다. 이 단계의 출력(`tracks.parquet`의 `is_instrumental`)이 구간 분할·임베딩 파이프라인(#12)의 입력이 된다.
+
+## 방법
+
+후보 검출 방법을 적은 데이터로 비교했다.
+
+- 정답이 있는 데이터: MUSDB18 7초 샘플 (원곡 = 보컬 있음, 반주 = 보컬 없음)
+- 정답이 없는 데이터: MTG-Jamendo raw_30s `00/`에서 무작위 60곡 (보컬 태그 곡 20곡을 대리 정답으로 사용)
+- 후보: Essentia voice/instrumental(설계 문서 후보), MuQ-MuLan 텍스트 점수, MuQ-MuLan 임베딩 + 선형분류, AST. Demucs는 너무 느려 MUSDB 확인까지만 했다.
+- 곡 판정: 곡 전체를 10초 창으로 보고 창 점수의 최댓값으로 판정. 임계값은 MUSDB train의 Youden 기준.
+
+## 결과
+
+| 방법 (Youden 기준 · 최댓값) | MUSDB AUC | Instrumental 정밀도 (MUSDB) | 태그 곡 검출 (/20) | 60곡 중 남는 곡 | 처리 시간/음원 길이 |
+| --- | --- | --- | --- | --- | --- |
+| Essentia | 0.831 | 0.821 | 17 | 34 | 0.025 |
+| **MuQ 텍스트** | **0.998** | **1.000** | **19** | 25 | 0.154 |
+| MuQ 선형분류 | 0.998 | 0.960 | 16 | 34 | 0.154 |
+| AST | 0.798 | 0.667 | 16 | 37 | 0.094 |
+
+**선택**: 보컬 관련 태그 필터 → MuQ-MuLan 텍스트 점수(`cos(오디오, "vocals, singing voice") − cos(오디오, "instrumental background music")`), 임계값 0.0554, 창 하나라도 넘으면 보컬 곡.
+정답 데이터와 태그 곡 양쪽에서 보컬을 가장 잘 잡고, 검색에 쓸 임베딩 모델과 같은 모델이다. 대신 가장 많이 뺀다.
+
+## 실제 데이터 적용
+
+| 데이터 | 곡 수 | Instrumental | 태그로 제외 | 오디오로 제외 |
+| --- | --- | --- | --- | --- |
+| raw_30s 00/ | 586 | 252곡 (15.0시간) | 39 | 295 |
+| autotagging_moodtheme audio-low 00/ (raw_30s 00/의 부분집합) | 202 | 114곡 (5.9시간) | 8 | 80 |
+
+설정과 경계선 곡 분포, M1 실행 메모는 아래 [8. 실행 기록](#8-실행-기록)에 있다.
+
+## 검증 범위와 한계
+
+- Jamendo 곡에는 사람이 확인한 정답이 없다. Jamendo에서의 정확도는 보컬 태그 곡(대리 정답)으로만 확인했다.
+- 설정이 제외 쪽으로 기울어 있다. 오디오 판정 547곡 중 55곡이 임계값 근처(0.04~0.07)다. 너무 많이 빠진다고 판단되면 재추론 없이 `--rejudge`로 임계값이나 집계 방식(`--agg run`)만 바꿔 다시 판정할 수 있다.
+- 노트북은 Python 3.11 별도 환경에서 실행했다. 스크립트는 레포 공통 환경(Python 3.12, `--group music`)에서도 같은 점수를 냈다([3. 준비](#3-준비)).
+- audio-low와 고음질의 판정이 갈리는 곡이 있다(2곡 중 1곡, [8. 실행 기록](#8-실행-기록)). 00/ 전체 비교는 아직이다.
+- 아직 하지 않은 것: 청취로 판정 결과를 표본 검수하기, 00/ 외 폴더에 적용하기.
+
+## 적용 스크립트
+
+MTG-Jamendo 원곡 중 **보컬이 있는 곡을 통째로 제외**하고, 곡마다 판정 결과를 담은 Track Manifest(`tracks.parquet`)를 만든다. 설계는 `음악 데이터 전처리: 보컬 필터링 및 Manifest 설계` 문서를 따른다.
 
 구간 분할, 구간 임베딩, 백엔드 산출물 묶음 생성은 이 스크립트의 범위가 아니다. 분할 코드가 이 스크립트의 결과를 받아서 처리한다(7장).
 
-## 1. 하는 일
+### 1. 하는 일
 
 ```mermaid
 flowchart LR
@@ -26,10 +73,10 @@ flowchart LR
    `보컬 점수 = cos(오디오, "vocals, singing voice") − cos(오디오, "instrumental background music")`
 3. **곡 판정**: 점수가 임계값 `0.0554`를 넘는 창이 **하나라도** 있으면 보컬 곡으로 본다(`--agg max`).
 
-임계값과 집계 방식은 실험 노트북 7장의 결론이다. MUSDB18 정답 데이터에서 Youden 기준으로 정했다.
+임계값과 집계 방식은 노트북 7장의 결론이다. MUSDB18 정답 데이터에서 Youden 기준으로 정했다.
 여기서 10초 창은 **보컬 검출용**이다. 재생·검색에 쓸 구간을 어떻게 나눌지와는 관계없다.
 
-## 2. 설계 문서 대비 점검
+### 2. 설계 문서 대비 점검
 
 | 설계 문서 요구사항 | 이 스크립트 | 비고 |
 |---|---|---|
@@ -44,13 +91,15 @@ flowchart LR
 
 **한계**: Jamendo 곡에는 사람이 확인한 정답이 없다. 실제 Jamendo 곡에서의 정확도는 보컬 태그 곡(대리 정답)으로만 확인했다. 노트북 60곡 실험에서는 60곡 중 35곡이 제외됐다. 처음엔 제외가 많은 쪽으로 기우는 설정이다. 결과가 너무 빡빡하면 `--rejudge`로 임계값만 올려 다시 판정한다(아래 5장).
 
-## 3. 준비
+### 3. 준비
 
 ```bash
-uv sync --locked --group muq-mulan --group vocal-filter   # 레포 루트에서. Python 3.13
+uv sync --locked --python 3.12 --group music   # 레포 루트에서
 ```
 
-`muq-mulan` 그룹은 MuQ-MuLan(`muq`, `transformers`, torch), `vocal-filter` 그룹은 이 스크립트의 나머지(`pandas`, `pyarrow`, `static-ffmpeg`)다. 실험 노트북에서 쓴 시절의 환경(Python 3.11, `transformers==4.46.3`)과 이 환경(Python 3.13, `transformers==4.57.6`)에서 같은 곡 2개의 창별 보컬 점수가 완전히 같았다.
+음악팀 공통 환경([docs/music_setup.md](../../../docs/music_setup.md))에 이 스크립트가 쓰는 `pandas`가 들어 있다. 오디오 디코딩에는 시스템 `ffmpeg`가 필요하다(macOS: `brew install ffmpeg`). 없으면 추론을 시작하기 전에 안내 메시지를 출력하고 멈춘다(`--rejudge`는 ffmpeg 없이 된다).
+
+노트북을 돌린 환경(Python 3.11, `transformers==4.46.3`), 이전 레포 환경(Python 3.13), 현재 레포 환경(Python 3.12, torch 2.15.0, `transformers==4.57.6`)에서 같은 곡의 보컬 점수가 같았다. 현재 환경에서는 audio-low 2곡(`track_0012100`, `track_0013400`)의 최댓값이 0.134, 0.140으로 8장의 기록과 같았다.
 
 데이터는 레포에 올리지 않는다(`.gitignore`의 `/data/*`). 각자 아래 위치에 둔다.
 
@@ -76,19 +125,19 @@ moodtheme TSV에는 무드·테마 태그만 있어서 `instrument---voice`, `ge
 
 다른 위치에 있으면 `--tsv`, `--tag-tsv`, `--audio-root`로 지정한다. 오디오 파일이 없는 곡(아직 내려받지 않은 폴더)은 자동으로 건너뛰고, 건너뛴 곡 수를 출력한다.
 
-## 4. 실행
+### 4. 실행
 
 레포 루트에서 실행한다.
 
 ```bash
 # 1) 5곡으로 시험 (MuQ 모델 첫 다운로드 포함)
-uv run python preprocessing/build_manifest.py --prefix 00/ --limit 5
+uv run python src/diegesis_ai/music/vocal_filter.py --prefix 00/ --limit 5
 
 # 2) 내려받은 곡 전체 처리. 중단돼도 다시 실행하면 점수가 있는 곡은 건너뛰고 이어서 한다
-uv run python preprocessing/build_manifest.py
+uv run python src/diegesis_ai/music/vocal_filter.py
 
 # raw_30s 고음질로 처리할 때
-uv run python preprocessing/build_manifest.py --dataset raw_30s --prefix 00/
+uv run python src/diegesis_ai/music/vocal_filter.py --dataset raw_30s --prefix 00/
 ```
 
 - **점수 캐시는 트랙 ID로만 찾는다.** 같은 `--out`에 다른 음질로 만든 `vocal_scores/{track_id}.npz`가 있으면 그 점수를 그대로 쓴다. 음질을 바꿔 다시 판정하려면 `--out`을 따로 둔다.
@@ -96,18 +145,18 @@ uv run python preprocessing/build_manifest.py --dataset raw_30s --prefix 00/
 - **소요 시간**: 노트북 측정에서 M1(8GB, MPS) 기준 MuQ 추론 시간은 곡 길이의 약 15%였다(RTF 0.154). 00/ 폴더(586곡, 37.8시간)라면 태그 제외 곡을 빼고 대략 5~6시간이다. CUDA GPU에서는 훨씬 빠르다.
 - **`--prefix`는 처리 범위만 줄이는 옵션이다.** Manifest는 실행할 때마다 *그 실행의 대상 곡*으로 새로 쓴다. 00/, 01/을 `--prefix`로 따로 돌렸다면 마지막에 `--prefix` 없이 한 번 더 실행해야 Manifest에 전체 곡이 들어간다. 이때 점수는 이미 있으므로 추론하지 않는다.
 
-## 5. 임계값·집계 방식 바꾸기 (재추론 없음)
+### 5. 임계값·집계 방식 바꾸기 (재추론 없음)
 
 ```bash
-uv run python preprocessing/build_manifest.py --rejudge --threshold 0.08        # 덜 엄격하게
-uv run python preprocessing/build_manifest.py --rejudge --agg run --min-run-sec 20   # 20초 이상 연속일 때만 보컬
+uv run python src/diegesis_ai/music/vocal_filter.py --rejudge --threshold 0.08        # 덜 엄격하게
+uv run python src/diegesis_ai/music/vocal_filter.py --rejudge --agg run --min-run-sec 20   # 20초 이상 연속일 때만 보컬
 ```
 
 `tracks.parquet`의 `vocal_score_max`, `vocal_run_max_sec`를 보면 임계값을 바꿨을 때 몇 곡이 바뀔지 미리 셀 수 있다. 사용한 설정은 `threshold`, `agg` 열에 남는다.
 
-## 6. 출력
+### 6. 출력
 
-### `data/manifests/tracks.parquet` — 곡 단위 (처리한 모든 곡)
+#### `data/manifests/tracks.parquet` — 곡 단위 (처리한 모든 곡)
 
 | 열 | 설명 |
 |---|---|
@@ -125,11 +174,11 @@ uv run python preprocessing/build_manifest.py --rejudge --agg run --min-run-sec 
 
 디코딩에 실패한 곡은 경고만 출력하고 Manifest에서 빠진다. 제외된 곡도 판정 기록으로 남기므로, 쓰는 쪽에서 `is_instrumental`로 거른다.
 
-### `data/vocal_scores/{track_id}.npz` — 재판정용 캐시
+#### `data/vocal_scores/{track_id}.npz` — 재판정용 캐시
 
 `starts`(창 시작 초), `scores`, `emb`, `duration`이다. 끝에 맞춘 검출 전용 창도 들어 있다. 지우면 다음 실행 때 그 곡을 다시 추론한다.
 
-## 7. 분할 코드에 넘길 때
+### 7. 분할 코드에 넘길 때
 
 이 스크립트는 **곡을 고르는 단계**만 맡는다. 분할 코드와는 아래만 맞추면 된다.
 
@@ -142,9 +191,9 @@ uv run python preprocessing/build_manifest.py --rejudge --agg run --min-run-sec 
 3. **곡 ID**: `track_id`는 Jamendo의 트랙 ID로 만들므로 다시 실행해도 바뀌지 않는다. 백엔드 규격([BE `docs/AI_CONTRACT.md`](https://github.com/diegesis-labs/BE/blob/main/docs/AI_CONTRACT.md) 2절)은 같은 곡을 다시 처리해도 곡 ID가 같기를 요구하므로, 묶음에서도 이 값을 그대로 쓰는 것을 권한다.
 4. **(선택) 임베딩 재사용**: `vocal_scores/*.npz`의 `emb`에는 0, 10, 20…초에서 시작하는 10초 창의 MuQ-MuLan 임베딩(512차원, L2 정규화)이 들어 있다. 분할이 10초·stride 10초이고 조건(24kHz mono, `OpenMuQ/MuQ-MuLan-large`, ffmpeg 디코딩)이 같다면 재추론 없이 가져다 쓸 수 있다. `starts`가 10의 배수가 아닌 창은 끝에 맞춘 검출 전용 창이므로 빼야 한다. 10초 입력에서는 `model(wavs=x)`와 이 스크립트의 `get_audio_latents(x)`가 같은 값이다. 다른 리샘플러(librosa 등)를 쓰면 값이 미세하게 다를 수 있으니, 한 인덱스 안에서는 한 방식으로 통일한다.
 
-## 8. 실행 기록
+### 8. 실행 기록
 
-### raw_30s 00/ 전체 (586곡, 2026-12-07)
+#### raw_30s 00/ 전체 (586곡, 2026-12-07)
 
 설정은 기본값이다. 임계값 `0.0554`, `--agg max`, 오디오는 `raw_30s_audio-00.tar`를 푼 `00/`이다.
 
@@ -166,12 +215,12 @@ uv run python preprocessing/build_manifest.py --rejudge --agg run --min-run-sec 
 - 터미널에서 `--limit`을 10곡씩 늘려 가며 프로세스를 다시 시작하게 하니 끝까지 돌았다. 모델을 다시 불러오는 시간까지 포함해 곡당 약 37초였다.
   ```bash
   for n in $(seq 10 10 590); do
-    uv run python preprocessing/build_manifest.py --prefix 00/ --limit $n || break
+    uv run python src/diegesis_ai/music/vocal_filter.py --prefix 00/ --limit $n || break
   done
   ```
 - 터미널에 반복해서 나오는 `trust_remote_code ... is ignored`(모델 불러올 때)와 `MallocStackLogging: can't turn off ...`(ffmpeg 실행 때)는 결과와 무관한 경고다.
 
-### autotagging_moodtheme audio-low 00/ (202곡, 2026-12-08)
+#### autotagging_moodtheme audio-low 00/ (202곡, 2026-12-08)
 
 프로젝트에서 실제로 쓰는 데이터는 MTG-Jamendo의 mood/theme 서브셋이다. `autotagging_moodtheme_audio-low-00.tar`의 202곡은 모두 위 raw_30s 00/ 586곡에 들어 있는 곡이다(트랙 ID 기준으로 확인). 그래서 다시 추론하지 않고 raw_30s 판정에서 이 202곡만 골라 팀 공유용 묶음 `vocal_filter_moodtheme00_20261208.zip`(Google Drive `diegesis/Reference`)을 만들었다.
 
