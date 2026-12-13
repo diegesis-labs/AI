@@ -29,6 +29,7 @@ from diegesis_ai.music.embedding import (
     load_audio_interval,
 )
 from diegesis_ai.music.schemas import (
+    SCHEMA_VERSION,
     SEGMENT_EMBEDDINGS_SCHEMA,
     SEGMENTS_SCHEMA,
     write_parquet_atomic,
@@ -61,13 +62,25 @@ def semantic_config_hash(config: PipelineConfig) -> str:
     """Hash model behavior while excluding operational cache/output locations."""
 
     payload = asdict(config)
+    payload["pipeline_schema_version"] = SCHEMA_VERSION
     payload.pop("output")
     payload["data"].pop("metadata_path")
     payload["data"].pop("audio_root")
+    selection = payload["data"].pop("selection_manifest")
+    if selection is not None:
+        payload["data"]["selection_sha256"] = file_sha256(selection)
     payload["segmentation"].pop("work_dir")
     payload["embedding"].pop("model_cache_dir")
     canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
     return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def file_sha256(path: Path | str) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def current_git_commit(project_root: Path | str = ".") -> str:
@@ -151,7 +164,8 @@ def run_segmentation(
     rows: list[dict[str, object]] = []
     analyzer: Any = None
     try:
-        for track in tracks:
+        for position, track in enumerate(tracks, 1):
+            print(f"[segment {position}/{len(tracks)}] {track.track_id}", flush=True)
             identity = AnalysisCacheIdentity.from_track(
                 track,
                 model=config.segmentation.model,
@@ -190,6 +204,7 @@ def run_segmentation(
                     implementation_revision=config.segmentation.implementation_revision,
                     device=config.segmentation.device,
                     created_at=context.created_at,
+                    merge_consecutive_labels=config.segmentation.merge_consecutive_labels,
                 )
             )
     finally:
@@ -212,6 +227,7 @@ def _cached_embeddings(
     expected_segments: Sequence[dict[str, object]],
     config: PipelineConfig,
     context: RunContext,
+    source_audio_sha256: str,
 ) -> list[dict[str, object]]:
     table = pq.read_table(cache_path)
     if table.schema != SEGMENT_EMBEDDINGS_SCHEMA:
@@ -238,6 +254,7 @@ def _cached_embeddings(
             "minimum_segment_duration_sec": config.embedding.minimum_segment_duration_sec,
             "device": config.embedding.device,
             "config_hash": context.config_hash,
+            "source_audio_sha256": source_audio_sha256,
         }
         metadata_matches = all(
             math.isclose(float(cached[key]), value, rel_tol=1e-6, abs_tol=1e-9)
@@ -319,15 +336,26 @@ def run_embeddings(
     output_rows: list[dict[str, object]] = []
     embedder: Any = None
     try:
-        for track in tracks:
+        for position, track in enumerate(tracks, 1):
+            print(f"[embed {position}/{len(tracks)}] {track.track_id}", flush=True)
             segments = segments_by_track.get(track.track_id, [])
             if not segments:
-                continue
+                raise ValueError(f"No manifest segments for selected track: {track.track_id}")
+            source_hash = file_sha256(track.audio_path)
             cache_path = config.output.embedding_cache_dir / f"{track.track_id}.parquet"
             if cache_path.exists() and not config.output.overwrite:
                 try:
-                    output_rows.extend(_cached_embeddings(cache_path, segments, config, context))
-                    continue
+                    cached = _cached_embeddings(cache_path, segments, config, context, source_hash)
+                    if all(
+                        row["inference_status"] in {"success", "skipped_too_short"}
+                        for row in cached
+                    ):
+                        output_rows.extend(cached)
+                        continue
+                    print(
+                        f"Retrying track with previous inference errors: {track.track_id}",
+                        flush=True,
+                    )
                 except ValueError as exc:
                     raise ValueError(f"{exc}. Set output.overwrite=true to recompute it.") from exc
 
@@ -415,6 +443,8 @@ def run_embeddings(
                         )
                     )
 
+            for row in track_rows:
+                row["source_audio_sha256"] = source_hash
             write_parquet_atomic(track_rows, SEGMENT_EMBEDDINGS_SCHEMA, cache_path)
             output_rows.extend(track_rows)
     finally:

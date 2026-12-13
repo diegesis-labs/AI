@@ -34,6 +34,7 @@ def test_write_segments_parquet_with_explicit_schema(tmp_path: Path) -> None:
         "album_id": "album_1",
         "segment_id": "track_1:segment:0000",
         "segment_index": 0,
+        "source_segment_indices": [0],
         "audio_relative_path": "00/1.mp3",
         "audio_path": "data/raw/audio/00/1.mp3",
         "catalog_duration_sec": 309.0,

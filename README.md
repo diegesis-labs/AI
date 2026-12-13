@@ -1,73 +1,101 @@
-# AI
+# Diegesis AI
 
-분위기에 맞는 노래를 재생해 주는 E-Book 플랫폼의 AI 레포입니다. 음원 전처리, 임베딩, 소설 장면과 음악의 매칭 실험을 다룹니다.
+소설 장면에 어울리는 음악을 추천하기 위한 AI 파이프라인입니다. 음악팀 MVP는 MTG-Jamendo
+moodtheme `00/` 중 외부 보컬 필터를 통과한 114곡을 구조 구간으로 나누고 MuQ-MuLan 임베딩을
+생성합니다. 산출물 기준은 [AI_CONTRACT.md](docs/AI_CONTRACT.md)입니다.
 
-## 음악 구간 임베딩 파이프라인
+## 준비
 
-설계와 실행 방법은 [음악 구간 분할 및 임베딩 파이프라인 문서](docs/segment_embedding_pipeline.md)를 참고합니다.
-
-### 실행 환경 준비
-
-이 프로젝트는 Python 3.12와 `uv`를 사용합니다. macOS의 기본 `python3` 대신 항상
-`uv run python`으로 실행합니다.
+Python 3.12와 `uv`를 사용합니다. 저장소 루트에서 실행합니다.
 
 ```bash
 uv sync --locked
-uv run python --version
+uv run python -m diegesis_ai.music.prepare
 uv run python -c "import torch; print(torch.backends.mps.is_available())"
 ```
 
-Apple Silicon 환경에서는 마지막 명령이 `True`인지 확인합니다. 현재 기본 설정은 All-In-One
-구조 분할은 CPU, MuQ-MuLan 임베딩은 MPS를 사용합니다.
+`prepare`는 공식 moodtheme **audio-low 00** 약 517MB를 다운로드하고 아카이브와 202곡의
+SHA-256을 검증합니다. raw_30s 파일로 대체하지 않습니다. 외부 판정 원본은 다음 위치에 둡니다.
 
-### 50곡 실행
-
-개발 범위인 `00/` 음원 중 앞의 50곡을 분할하고 임베딩하려면 다음 명령을 사용합니다.
-
-```bash
-uv run python main.py --stage all --limit 50
+```text
+data/inputs/vocal_filter/moodtheme_00/
+├── VOCAL_FILTER_README.md
+├── manifests/tracks.parquet
+├── manifests/tracks.csv
+└── vocal_scores/*.npz
 ```
 
-`all` 단계는 구조 분할과 임베딩을 순서대로 실행합니다. 기존 곡별 캐시가 있으면 재사용하므로
-같은 설정으로 다시 실행할 때는 빠르게 완료됩니다.
+선별 기준은 `tracks.parquet`의 `is_instrumental == true`입니다. 기존 보컬 점수의 창별
+임베딩은 재사용하지 않고 새 음원에서 병합된 구조 구간별로 다시 계산합니다.
+현재 기본 장치는 All-In-One CPU, MuQ-MuLan MPS이며 MPS 확인 결과가 `True`여야 합니다.
 
-단계별로 실행해야 할 경우에는 동일한 범위를 지정합니다.
-
-```bash
-uv run python main.py --stage segment --limit 50
-uv run python main.py --stage embed --limit 50
-```
-
-임베딩 단계는 기존 `segments.parquet`을 입력으로 사용하므로, 일반적인 실행에는 범위 불일치를
-피할 수 있는 `--stage all`을 권장합니다.
-
-### 실행 결과
-
-- 구간 매니페스트: `data/manifests/segments.parquet`
-- 구간 임베딩: `data/embeddings/segment_embeddings.parquet`
-- 곡별 All-In-One 캐시: `data/cache/allinone/`
-- 곡별 임베딩 캐시: `data/cache/embeddings/`
-
-`non_success`에는 실제 오류뿐 아니라 너무 짧아서 의도적으로 건너뛴 구간도 포함됩니다. 자세한
-상태는 임베딩 Parquet의 `inference_status`와 `error_message` 컬럼으로 구분합니다.
-
-### 실행 범위 변경
-
-특정 곡 하나만 실행할 수 있습니다.
+## 전체 실행
 
 ```bash
-uv run python main.py --stage all --track-id track_0001100
+caffeinate -i uv run python -u main.py --stage all
 ```
 
-`--limit`이나 `--track-id`를 변경하면 최종 통합 Parquet도 해당 범위의 결과로 교체됩니다. 곡별
-캐시는 유지되므로 다시 `--limit 50`으로 실행하면 50곡 통합 결과를 복원할 수 있습니다.
+114곡 전체를 처리합니다. `caffeinate`는 macOS 자동 잠자기를 방지합니다.
+매번 `data/runs/<run_id>/`를 새로 만들기 때문에 이전 결과를 덮어쓰지 않습니다.
+중단 후 같은 명령을 다시 실행하면 새 실행 폴더에서 완료된 곡별 캐시를 재사용합니다.
+오류가 남은 임베딩 캐시는 해당 곡을 다시 계산합니다. 입력·설정이 달라진 캐시는 오류로 알립니다.
 
-`00/`의 586곡 전체를 처리하려면 `--limit`을 생략합니다. 장시간 실행 중 Mac의 자동 잠자기를
-방지하려면 `caffeinate`를 함께 사용합니다.
+일부 곡만 처리해도 별도 실행 폴더가 만들어집니다.
 
 ```bash
-caffeinate -i uv run python main.py --stage all
+uv run python main.py --stage all --limit 1
+uv run python main.py --stage all --track-id track_0013400
 ```
 
-모델, 장치, 입력 범위와 출력 경로는 `configs/segment_embedding.yaml`에서 관리합니다.
-실제 음원, 모델 가중치, 캐시와 Parquet 결과는 `data/` 아래에 생성되며 Git에 포함되지 않습니다.
+`--limit`은 무보컬 곡을 MTG 메타데이터 순서로 선택한 뒤 적용합니다.
+`--track-id`도 무보컬 선택 목록 안의 곡만 받습니다.
+
+## 결과
+
+```text
+data/runs/<run_id>/
+├── run.json                          # 설정·입력 해시·선택 목록·코드 버전
+├── segments.internal.parquet         # 병합 구간·원본 인덱스·검증 정보
+├── embeddings.internal.parquet       # 벡터·상태·모델·음원 해시
+└── release/
+    ├── bundle_001/
+    │   ├── manifest.json
+    │   ├── tracks.jsonl
+    │   ├── segments.jsonl
+    │   └── segment_embeddings.muq-mulan.parquet
+    ├── music_bundle_001.zip
+    ├── audio/<track_id>.mp3           # 재인코딩 없이 원본 audio-low 복사
+    ├── audio_upload.jsonl            # 원본·업로드 키·checksum 대응표
+    └── validation_report.json
+```
+
+같은 라벨이 경계 공백·중첩 없이 이어지면 하나로 합칩니다. 병합 후 50ms 미만 구간은
+최종 구간·벡터에서 함께 제외합니다. 정상 구간마다 L2 정규화한 512차원 float32 벡터 하나를
+담으며, 납품용 임베딩 Parquet은 `id`, `embedding` 두 열입니다.
+ZIP은 30MB, 압축 전 합계는 100MB 이하로 제한하고, 넘으면 곡 단위로 묶음을 나눕니다.
+
+**메타데이터 정책:** MTG TSV에 없는 `title`, `artist`, `license`, `attribution`은
+사용자 합의에 따라 공란입니다. 백엔드 필수값을 충족하지 않으므로 검증 보고서의
+`backend_ready`는 `false`입니다. 메타데이터 보완 및 음원 업로드 후 백엔드 검증이 필요합니다.
+이 파이프라인은 외부 저장소 업로드를 수행하지 않습니다.
+
+## 단계별 실행
+
+```bash
+uv run python main.py --stage segment --run-dir data/runs/my_music_run
+uv run python main.py --stage embed --run-dir data/runs/my_music_run
+uv run python main.py --stage export --run-dir data/runs/my_music_run
+```
+
+`segment`에는 새 폴더를, `embed`·`export`에는 기존 폴더를 지정합니다. 부분 실행의
+`--limit`·`--track-id`는 후속 단계에도 동일하게 지정합니다. 설정·선택·음원이 바뀌면
+새 실행을 시작합니다. `release/`는 덮어쓰지 않습니다.
+
+설정은 [YAML](configs/segment_embedding.yaml), 처리 정책은 [설계 문서](docs/segment_embedding_pipeline.md)에
+있습니다. 이전 개발 데이터는 `data/archive/raw_30s_development/`, 개발 이력은
+`docs/archive/raw_30s_development.md`에 보존합니다. 데이터·모델·결과는 Git에 포함하지 않습니다.
+
+```bash
+uv run pytest -q
+uv run ruff check src tests
+```

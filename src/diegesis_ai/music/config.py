@@ -16,6 +16,7 @@ class DataConfig:
     path_prefix: str
     source_is_excerpt: bool
     filter_instrumental: bool
+    selection_manifest: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,7 @@ class SegmentationConfig:
     boundary_policy: str
     boundary_tolerance_sec: float
     include_labels: tuple[str, ...]
+    merge_consecutive_labels: bool = True
 
 
 @dataclass(frozen=True)
@@ -111,6 +113,9 @@ def load_config(path: Path | str) -> PipelineConfig:
             path_prefix=str(_required(data, "path_prefix", "data")),
             source_is_excerpt=_required_bool(data, "source_is_excerpt", "data"),
             filter_instrumental=_required_bool(data, "filter_instrumental", "data"),
+            selection_manifest=Path(data["selection_manifest"])
+            if data.get("selection_manifest")
+            else None,
         ),
         segmentation=SegmentationConfig(
             implementation=str(_required(segmentation, "implementation", "segmentation")),
@@ -125,6 +130,9 @@ def load_config(path: Path | str) -> PipelineConfig:
                 _required(segmentation, "boundary_tolerance_sec", "segmentation")
             ),
             include_labels=tuple(include_labels),
+            merge_consecutive_labels=_required_bool(
+                segmentation, "merge_consecutive_labels", "segmentation"
+            ),
         ),
         embedding=EmbeddingConfig(
             model_id=str(_required(embedding, "model_id", "embedding")),

@@ -211,6 +211,7 @@ def build_segment_rows(
     implementation_revision: str,
     device: str,
     created_at: datetime,
+    merge_consecutive_labels: bool = True,
 ) -> list[dict[str, object]]:
     """Create manifest rows while preserving model-native boundaries unchanged."""
 
@@ -263,6 +264,7 @@ def build_segment_rows(
                 "album_id": track.album_id,
                 "segment_id": segment_id(track.track_id, index),
                 "segment_index": index,
+                "source_segment_indices": [index],
                 "audio_relative_path": track.relative_audio_path.as_posix(),
                 "audio_path": str(track.audio_path),
                 "catalog_duration_sec": track.catalog_duration_sec,
@@ -292,4 +294,23 @@ def build_segment_rows(
             }
         )
 
-    return rows
+    if not merge_consecutive_labels:
+        return rows
+    merged: list[dict[str, object]] = []
+    for row in rows:
+        if (
+            merged
+            and merged[-1]["label"] == row["label"]
+            and merged[-1]["validation_status"] == row["validation_status"] == "valid"
+            and merged[-1]["end_sec"] == row["start_sec"]
+        ):
+            previous = merged[-1]
+            previous["end_sec"] = row["end_sec"]
+            previous["raw_end_sec"] = row["raw_end_sec"]
+            previous["duration_sec"] = float(row["end_sec"]) - float(previous["start_sec"])
+            previous["source_segment_indices"].extend(row["source_segment_indices"])
+            if row["boundary_adjustment"]:
+                previous["boundary_adjustment"] = row["boundary_adjustment"]
+        else:
+            merged.append(row)
+    return merged

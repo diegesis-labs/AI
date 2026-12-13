@@ -66,7 +66,7 @@ def _fixture(tmp_path: Path):
     base = load_config("configs/segment_embedding.yaml")
     config = replace(
         base,
-        data=replace(base.data, audio_root=audio_root),
+        data=replace(base.data, audio_root=audio_root, selection_manifest=None),
         segmentation=replace(base.segmentation, work_dir=tmp_path / "work"),
         embedding=replace(
             base.embedding,

@@ -9,7 +9,7 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "2.0"
 EMBEDDING_DIM = 512
 UTC_TIMESTAMP = pa.timestamp("us", tz="UTC")
 
@@ -23,6 +23,7 @@ SEGMENTS_SCHEMA = pa.schema(
         pa.field("album_id", pa.string(), nullable=False),
         pa.field("segment_id", pa.string(), nullable=False),
         pa.field("segment_index", pa.int32(), nullable=False),
+        pa.field("source_segment_indices", pa.list_(pa.int32()), nullable=False),
         pa.field("audio_relative_path", pa.string(), nullable=False),
         pa.field("audio_path", pa.string(), nullable=False),
         pa.field("catalog_duration_sec", pa.float64(), nullable=False),
@@ -85,6 +86,7 @@ SEGMENT_EMBEDDINGS_SCHEMA = pa.schema(
         pa.field("error_message", pa.string()),
         pa.field("config_hash", pa.string(), nullable=False),
         pa.field("git_commit", pa.string(), nullable=False),
+        pa.field("source_audio_sha256", pa.string()),
         pa.field("created_at", UTC_TIMESTAMP, nullable=False),
     ]
 )

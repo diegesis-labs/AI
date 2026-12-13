@@ -8,7 +8,9 @@ from diegesis_ai.music.config import load_config
 def test_load_project_config() -> None:
     config = load_config(Path("configs/segment_embedding.yaml"))
 
-    assert config.data.metadata_path == Path("data/meta/raw_30s.tsv")
+    assert config.data.metadata_path == Path("data/meta/autotagging_moodtheme.tsv")
+    assert config.data.filter_instrumental is True
+    assert config.segmentation.merge_consecutive_labels is True
     assert config.data.path_prefix == "00/"
     assert config.data.source_is_excerpt is False
     assert config.segmentation.model == "harmonix-all"

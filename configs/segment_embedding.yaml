@@ -1,9 +1,10 @@
 data:
-  metadata_path: data/meta/raw_30s.tsv
-  audio_root: data/raw/audio
+  metadata_path: data/meta/autotagging_moodtheme.tsv
+  audio_root: data/raw/moodtheme_audio_low
   path_prefix: "00/"
   source_is_excerpt: false
-  filter_instrumental: false
+  filter_instrumental: true
+  selection_manifest: data/inputs/vocal_filter/moodtheme_00/manifests/tracks.parquet
 
 segmentation:
   implementation: allin1_infer
@@ -13,6 +14,7 @@ segmentation:
   work_dir: data/work/allinone
   boundary_policy: clamp_last_end_to_audio
   boundary_tolerance_sec: 0.01
+  merge_consecutive_labels: true
   include_labels:
     - start
     - end
@@ -39,8 +41,8 @@ embedding:
   output_normalization: l2
 
 output:
-  allinone_cache_dir: data/cache/allinone
-  embedding_cache_dir: data/cache/embeddings
-  segments_path: data/manifests/segments.parquet
-  embeddings_path: data/embeddings/segment_embeddings.parquet
+  allinone_cache_dir: data/cache/moodtheme_00/allinone
+  embedding_cache_dir: data/cache/moodtheme_00/embeddings
+  segments_path: data/runs/latest/segments.internal.parquet
+  embeddings_path: data/runs/latest/embeddings.internal.parquet
   overwrite: false
