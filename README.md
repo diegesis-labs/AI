@@ -30,11 +30,14 @@ data/runs/moodtheme_00_mvp_v1/release/
 ├── music_bundle_001.zip
 ├── audio/                  # 114곡, 원본과 SHA-256 일치
 ├── audio_upload.jsonl
+├── track_metadata.parquet
+├── track_metadata.provenance.json
 └── validation_report.json
 ```
 
-ZIP은 1,503,036바이트로 한 묶음에 들어갑니다. 메타데이터 공란과 음원 업로드 미확인으로
-**백엔드 적재 준비 상태는 여전히 `false`**입니다. 이 두 항목은 로컬 분석 완료와 구분합니다.
+ZIP은 1,507,659바이트로 한 묶음에 들어갑니다. 114곡의 제목·아티스트·라이선스·저작자 표기는
+MTG 공식 추가 자료에서 모두 채웠습니다. 로컬 필수값 검증은 통과했으며,
+**음원 업로드 미확인으로 백엔드 적재 준비 상태는 `false`**입니다.
 검증 근거와 완료 범위는 [MVP v1 검증 기록](docs/music_mvp_v1_validation.md)에 있습니다.
 
 ## 준비
@@ -49,6 +52,11 @@ uv run python -c "import torch; print(torch.backends.mps.is_available())"
 
 `prepare`는 공식 moodtheme **audio-low 00** 약 517MB를 다운로드하고 아카이브와 202곡의
 SHA-256을 검증합니다. raw_30s 파일로 대체하지 않습니다. 외부 판정 원본은 다음 위치에 둡니다.
+
+공식 `raw.meta.tsv`와 `audio_licenses.txt`도 고정 커밋·SHA-256으로 확인한 뒤,
+`data/meta/moodtheme_00_track_metadata.parquet`을 생성합니다. 필수값이 없으면 임의 값으로
+대체하지 않고 중단합니다. 수집·연결·라이선스 변환 규칙은
+[메타데이터 보완 기록](docs/music_metadata_enrichment.md)에 있습니다.
 
 ```text
 data/inputs/vocal_filter/moodtheme_00/
@@ -107,10 +115,11 @@ data/runs/<run_id>/
 담으며, 납품용 임베딩 Parquet은 `id`, `embedding` 두 열입니다.
 ZIP은 30MB, 압축 전 합계는 100MB 이하로 제한하고, 넘으면 곡 단위로 묶음을 나눕니다.
 
-**메타데이터 정책:** MTG TSV에 없는 `title`, `artist`, `license`, `attribution`은
-공란으로 보관합니다. 백엔드 필수값을 충족하지 않으므로 검증 보고서의
-`backend_ready`는 `false`입니다. 메타데이터 보완 및 음원 업로드 후 백엔드 검증이 필요합니다.
-이 파이프라인은 외부 저장소 업로드를 수행하지 않습니다.
+**메타데이터 정책:** 태그용 TSV와 공식 추가 메타데이터·곡별 라이선스 자료를 ID로 연결합니다.
+제목·아티스트·라이선스·저작자 표기는 빈 값과 잘못된 문자열을 거부합니다.
+국가별 CC 라이선스는 규약의 SPDX 일반 식별자로 바꾸되 원래 URL과 국가 코드를 보존합니다.
+보고서의 `bundle_schema_valid`·`track_metadata_complete`는 로컬 검증 결과이며,
+`backend_ready`는 음원 업로드가 확인되지 않아 `false`입니다. 외부 저장소 업로드는 별도입니다.
 
 ## 단계별 실행
 
