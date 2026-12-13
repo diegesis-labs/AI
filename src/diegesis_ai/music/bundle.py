@@ -17,7 +17,8 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from diegesis_ai.music.pipeline import RunContext, file_sha256
+from diegesis_ai.music.metadata import load_track_metadata
+from diegesis_ai.music.pipeline import RunContext, current_git_commit, file_sha256
 from diegesis_ai.music.segmentation import audio_duration_seconds
 from diegesis_ai.music.tracks import TrackRecord
 
@@ -57,13 +58,13 @@ def export_music_bundle(
     context: RunContext,
     destination: Path,
     *,
+    metadata_path: Path | str,
     max_zip_bytes: int = MAX_ZIP_BYTES,
     max_unpacked_bytes: int = MAX_UNPACKED_BYTES,
 ) -> dict:
     """Validate joins and vectors, exclude short intervals, then publish a release directory.
 
-    Unknown MTG descriptive metadata is deliberately empty per project decision.
-    Such a release is marked backend_ready=false; the contract itself is not weakened.
+    Required descriptive metadata must resolve from a validated metadata table.
     Audio upload is a separate operation and never performed here.
     """
     if destination.exists():
@@ -73,6 +74,11 @@ def export_music_bundle(
     track_ids = {t.track_id for t in tracks}
     if len(track_ids) != len(tracks):
         raise ValueError("Duplicate track IDs")
+    metadata_path = Path(metadata_path)
+    metadata = load_track_metadata(metadata_path)
+    missing = track_ids - metadata.keys()
+    if missing:
+        raise ValueError(f"Missing track metadata: {sorted(missing)}")
     by_segment = _unique(segments, "segment_id")
     by_embedding = _unique(embeddings, "segment_id")
     if set(by_segment) != set(by_embedding):
@@ -92,12 +98,12 @@ def export_music_bundle(
         track_rows.append(
             {
                 "id": track.track_id,
-                "title": "",
-                "artist": "",
+                "title": metadata[track.track_id]["title"],
+                "artist": metadata[track.track_id]["artist"],
                 "duration_ms": duration,
                 "audio_file": f"{track.track_id}.mp3",
-                "license": "",
-                "attribution": "",
+                "license": metadata[track.track_id]["license"],
+                "attribution": metadata[track.track_id]["attribution"],
             }
         )
         upload_rows.append(
@@ -199,12 +205,11 @@ def export_music_bundle(
         "embedding_statuses": dict(Counter(row["inference_status"] for row in embeddings)),
         "excluded_segments": exclusions,
         "backend_ready": False,
+        "bundle_schema_valid": True,
+        "track_metadata_complete": True,
+        "metadata_sha256": file_sha256(metadata_path),
+        "export_git_commit": current_git_commit(),
         "blockers": [
-            {
-                "code": "missing_track_metadata",
-                "fields": ["title", "artist", "license", "attribution"],
-                "track_ids": [row["id"] for row in track_rows],
-            },
             {
                 "code": "audio_upload_not_verified",
                 "detail": "Upload audio/ files before importing bundles",
@@ -236,6 +241,13 @@ def export_music_bundle(
             if file_sha256(target) != row["sha256"]:
                 raise ValueError(f"Audio changed while staging: {track.track_id}")
         (stage / "audio_upload.jsonl").write_bytes(jsonl_bytes(upload_rows))
+        shutil.copyfile(metadata_path, stage / "track_metadata.parquet")
+        provenance = metadata_path.with_suffix(".provenance.json")
+        if provenance.is_file():
+            source_report = json.loads(provenance.read_text(encoding="utf-8"))
+            if source_report["metadata_sha256"] != file_sha256(metadata_path):
+                raise ValueError("Track metadata provenance checksum mismatch")
+            shutil.copyfile(provenance, stage / "track_metadata.provenance.json")
         (stage / "validation_report.json").write_bytes(json_bytes(report))
         os.replace(stage, destination)
     return report

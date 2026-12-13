@@ -41,6 +41,7 @@ embedding:
   output_normalization: l2
 
 output:
+  track_metadata_path: data/meta/moodtheme_00_track_metadata.parquet
   allinone_cache_dir: data/cache/moodtheme_00/allinone
   embedding_cache_dir: data/cache/moodtheme_00/embeddings
   segments_path: data/runs/latest/segments.internal.parquet

@@ -54,6 +54,7 @@ class OutputConfig:
     segments_path: Path
     embeddings_path: Path
     overwrite: bool
+    track_metadata_path: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -155,5 +156,8 @@ def load_config(path: Path | str) -> PipelineConfig:
             segments_path=Path(_required(output, "segments_path", "output")),
             embeddings_path=Path(_required(output, "embeddings_path", "output")),
             overwrite=_required_bool(output, "overwrite", "output"),
+            track_metadata_path=Path(output["track_metadata_path"])
+            if output.get("track_metadata_path")
+            else None,
         ),
     )

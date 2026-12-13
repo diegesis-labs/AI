@@ -13,6 +13,7 @@ import pyarrow.parquet as pq
 
 from diegesis_ai.music.bundle import export_music_bundle, json_bytes
 from diegesis_ai.music.config import load_config
+from diegesis_ai.music.metadata import load_track_metadata
 from diegesis_ai.music.pipeline import (
     RunContext,
     create_run_context,
@@ -86,6 +87,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     tracks = select_tracks(tracks, track_id=args.track_id, limit=args.limit)
     if not tracks:
         raise ValueError("No tracks selected")
+    if args.stage in {"all", "export"}:
+        if config.output.track_metadata_path is None:
+            raise ValueError("output.track_metadata_path is required for export")
+        descriptions = load_track_metadata(config.output.track_metadata_path)
+        if any(t.track_id not in descriptions for t in tracks):
+            raise ValueError("Missing selected track metadata; run the metadata preparation step")
     context = create_run_context(config)
     run_dir = args.run_dir or Path("data/runs") / context.run_id
     track_ids = [track.track_id for track in tracks]
@@ -152,7 +159,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         segment_rows = load_segment_manifest(config.output.segments_path)
         embedding_rows = pq.read_table(config.output.embeddings_path).to_pylist()
         report = export_music_bundle(
-            tracks, segment_rows, embedding_rows, context, run_dir / "release"
+            tracks,
+            segment_rows,
+            embedding_rows,
+            context,
+            run_dir / "release",
+            metadata_path=config.output.track_metadata_path,
         )
         print(
             f"exported_segments={report['exported_segment_count']} backend_ready={report['backend_ready']}"

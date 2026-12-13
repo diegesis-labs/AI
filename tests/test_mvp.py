@@ -28,6 +28,26 @@ class ConsecutiveAnalyzer(FakeAnalyzer):
         )
 
 
+def metadata_for(tmp_path, tracks):
+    path = tmp_path / "track_metadata.parquet"
+    pq.write_table(
+        pa.Table.from_pylist(
+            [
+                {
+                    "track_id": t.track_id,
+                    "title": "Test music",
+                    "artist": "Test artist",
+                    "license": "CC-BY-3.0",
+                    "attribution": "Test music by Test artist, CC BY 3.0",
+                }
+                for t in tracks
+            ]
+        ),
+        path,
+    )
+    return path
+
+
 def test_merge_before_short_filter_and_contract_export(tmp_path: Path):
     config, track, context = _fixture(tmp_path)
     segments = run_segmentation(
@@ -39,10 +59,15 @@ def test_merge_before_short_filter_and_contract_export(tmp_path: Path):
     assert segments[1]["source_segment_indices"] == [1, 2]
     embeddings = run_embeddings(config, [track], context, embedder_factory=lambda _: FakeEmbedder())
     release = tmp_path / "release"
-    report = export_music_bundle([track], segments, embeddings, context, release)
+    metadata = metadata_for(tmp_path, [track])
+    report = export_music_bundle(
+        [track], segments, embeddings, context, release, metadata_path=metadata
+    )
     assert report["exported_segment_count"] == 2
     assert len(report["excluded_segments"]) == 2
     assert report["backend_ready"] is False
+    assert report["bundle_schema_valid"] is True
+    assert [x["code"] for x in report["blockers"]] == ["audio_upload_not_verified"]
     with zipfile.ZipFile(release / "music_bundle_001.zip") as archive:
         assert set(archive.namelist()) == {
             "manifest.json",
@@ -51,7 +76,8 @@ def test_merge_before_short_filter_and_contract_export(tmp_path: Path):
             "segment_embeddings.muq-mulan.parquet",
         }
         tracks = json.loads(archive.read("tracks.jsonl"))
-        assert tracks["artist"] == tracks["license"] == ""
+        assert tracks["artist"] == "Test artist"
+        assert tracks["license"] == "CC-BY-3.0"
         assert tracks["duration_ms"] == 1000
         srows = [json.loads(line) for line in archive.read("segments.jsonl").splitlines()]
         assert srows[0]["start_ms"] == 10
@@ -66,13 +92,23 @@ def test_merge_before_short_filter_and_contract_export(tmp_path: Path):
     damaged = [dict(row) for row in embeddings]
     damaged[1]["embedding"] = [float("nan")] * 512
     with pytest.raises(ValueError, match="Invalid embedding"):
-        export_music_bundle([track], segments, damaged, context, tmp_path / "invalid")
+        export_music_bundle(
+            [track], segments, damaged, context, tmp_path / "invalid", metadata_path=metadata
+        )
     assert not (tmp_path / "invalid").exists()
     with pytest.raises(ValueError, match="IDs must match"):
-        export_music_bundle([track], segments, embeddings[1:], context, tmp_path / "missing")
+        export_music_bundle(
+            [track], segments, embeddings[1:], context, tmp_path / "missing", metadata_path=metadata
+        )
     with pytest.raises(ValueError, match="size limits"):
         export_music_bundle(
-            [track], segments, embeddings, context, tmp_path / "big", max_zip_bytes=1
+            [track],
+            segments,
+            embeddings,
+            context,
+            tmp_path / "big",
+            max_zip_bytes=1,
+            metadata_path=metadata,
         )
 
 
@@ -80,8 +116,11 @@ def test_export_splits_only_between_tracks(tmp_path: Path):
     config, track, context = _fixture(tmp_path)
     segments = run_segmentation(config, [track], context, analyzer_factory=lambda _: FakeAnalyzer())
     embeddings = run_embeddings(config, [track], context, embedder_factory=lambda _: FakeEmbedder())
-    report = export_music_bundle([track], segments, embeddings, context, tmp_path / "one")
     second = replace(track, track_id="track_0002200")
+    metadata = metadata_for(tmp_path, [track, second])
+    report = export_music_bundle(
+        [track], segments, embeddings, context, tmp_path / "one", metadata_path=metadata
+    )
 
     def duplicate(rows):
         return [
@@ -100,12 +139,30 @@ def test_export_splits_only_between_tracks(tmp_path: Path):
         context,
         tmp_path / "split",
         max_unpacked_bytes=report["bundles"][0]["unpacked_bytes"],
+        metadata_path=metadata,
     )
     assert len(split["bundles"]) == 2
     for i in [1, 2]:
         folder = tmp_path / f"split/bundle_{i:03d}"
         assert len((folder / "tracks.jsonl").read_text().splitlines()) == 1
         assert pq.read_table(folder / "segment_embeddings.muq-mulan.parquet").num_rows == 2
+
+
+@pytest.mark.parametrize(
+    "field,value", [("artist", ""), ("license", "unknown"), ("attribution", " "), ("title", "")]
+)
+def test_export_rejects_incomplete_track_metadata(tmp_path: Path, field, value):
+    config, track, context = _fixture(tmp_path)
+    segments = run_segmentation(config, [track], context, analyzer_factory=lambda _: FakeAnalyzer())
+    embeddings = run_embeddings(config, [track], context, embedder_factory=lambda _: FakeEmbedder())
+    path = metadata_for(tmp_path, [track])
+    rows = pq.read_table(path).to_pylist()
+    rows[0][field] = value
+    pq.write_table(pa.Table.from_pylist(rows), path)
+    release = tmp_path / "bad_metadata_release"
+    with pytest.raises(ValueError):
+        export_music_bundle([track], segments, embeddings, context, release, metadata_path=path)
+    assert not release.exists()
 
 
 def test_vocal_selection_uses_exact_true_and_low_audio(tmp_path: Path):

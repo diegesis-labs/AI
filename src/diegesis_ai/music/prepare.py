@@ -102,6 +102,9 @@ def prepare() -> None:
     }
     (root / "source_verification.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
+    from diegesis_ai.music.metadata import prepare_metadata
+
+    print(json.dumps(prepare_metadata(), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
