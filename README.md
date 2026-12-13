@@ -4,6 +4,35 @@
 moodtheme `00/` 중 외부 보컬 필터를 통과한 114곡을 구조 구간으로 나누고 MuQ-MuLan 임베딩을
 생성합니다. 산출물 기준은 [AI_CONTRACT.md](docs/AI_CONTRACT.md)입니다.
 
+`AI_CONTRACT.md`는 외부에서 가져온 계약 원문이며 이 저장소의 구현 작업으로 수정하지 않습니다.
+프로젝트의 처리 정책·예외 합의·실행 결과는 내부 설계 및 검증 문서에 기록합니다.
+
+## MVP v1 처리 완료 현황
+
+무보컬 **114곡 전체의 구조 분석·임베딩·음악 묶음 생성과 로컬 검증을 완료**했습니다.
+All-In-One 원본 구간 1,173개를 같은 라벨끼리 병합하여 549개로 만들었고,
+50ms 미만 47개를 제외한 **502개 구간·512차원 벡터**를 최종 산출물에 담았습니다.
+유효하지 않은 구간과 실제 추론 오류는 모두 0개입니다.
+
+현재 생성된 결과는 다음 위치에 있습니다. 이 경로는 완료된 실행의 기록이며 새 실행의 기본
+출력 폴더를 뜻하지 않습니다.
+
+```text
+data/runs/moodtheme_00_mvp_v1/release/
+├── bundle_001/segments.jsonl
+├── bundle_001/segment_embeddings.muq-mulan.parquet
+├── bundle_001/tracks.jsonl
+├── bundle_001/manifest.json
+├── music_bundle_001.zip
+├── audio/                  # 114곡, 원본과 SHA-256 일치
+├── audio_upload.jsonl
+└── validation_report.json
+```
+
+ZIP은 1,503,036바이트로 한 묶음에 들어갑니다. 메타데이터 공란과 음원 업로드 미확인으로
+**백엔드 적재 준비 상태는 여전히 `false`**입니다. 이 두 항목은 로컬 분석 완료와 구분합니다.
+검증 근거와 완료 범위는 [MVP v1 검증 기록](docs/music_mvp_v1_validation.md)에 있습니다.
+
 ## 준비
 
 Python 3.12와 `uv`를 사용합니다. 저장소 루트에서 실행합니다.
