@@ -1,4 +1,6 @@
-"""보컬 곡 필터링 → Track Manifest 생성 (`experiments/music/2_vocal_detection.ipynb` 7장에서 고른 방법).
+"""보컬 곡 필터링 → Track Manifest 생성 (`experiments/music/2_vocal_detection/vocal_detection.ipynb` 7장에서 고른 방법).
+
+설명·실행 기록: `experiments/music/2_vocal_detection/README.md`
 
 설계: `audio_preprocessing_manifest.md`
   1. 메타데이터 필터: 보컬 관련 태그(VOCAL_TAGS)가 있는 곡은 오디오를 보지 않고 제외
@@ -18,29 +20,31 @@
              음원은 TSV 경로의 .mp3를 .low.mp3로 바꾼 파일. 출력에 moodtheme_tags 열 추가
   raw_30s    raw_30s 고음질. 곡 목록·태그 모두 raw_30s_cleantags.tsv, 음원은 TSV 경로 그대로
 
+준비: uv sync --locked --python 3.12 --group music, 시스템 ffmpeg (docs/music_setup.md)
+
 사용 예 (레포 루트에서):
-  uv run python preprocessing/build_manifest.py --prefix 00/ --limit 5          # 5곡만 시험
-  uv run python preprocessing/build_manifest.py --prefix 00/                    # 00/ 전체 (중단돼도 이어서 실행)
-  uv run python preprocessing/build_manifest.py --prefix 00/ --rejudge --threshold 0.08   # 저장된 점수로 다시 판정
-  uv run python preprocessing/build_manifest.py --dataset raw_30s --prefix 00/  # raw_30s 고음질로 처리
+  uv run python src/diegesis_ai/music/vocal_filter.py --prefix 00/ --limit 5          # 5곡만 시험
+  uv run python src/diegesis_ai/music/vocal_filter.py --prefix 00/                    # 00/ 전체 (중단돼도 이어서 실행)
+  uv run python src/diegesis_ai/music/vocal_filter.py --prefix 00/ --rejudge --threshold 0.08   # 저장된 점수로 다시 판정
+  uv run python src/diegesis_ai/music/vocal_filter.py --dataset raw_30s --prefix 00/  # raw_30s 고음질로 처리
 
 기본 경로 (설계 문서의 저장 구조):
   data/meta/autotagging_moodtheme.tsv   moodtheme 곡 목록·무드 태그
   data/meta/raw_30s_cleantags.tsv       전체 태그 (보컬 태그 필터용)
   data/raw/audio/00/123.low.mp3         음원 (tar를 푼 위치. raw_30s는 00/123.mp3)
 """
-import argparse, json, subprocess, sys, time
+import argparse, shutil, subprocess, sys, time
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]   # 레포 루트
+ROOT = Path(__file__).resolve().parents[3]   # 레포 루트 (src/diegesis_ai/music/ 위)
 
 VOCAL_TAGS = {'instrument---voice', 'instrument---choir', 'genre---choir', 'genre---rap', 'genre---gangstarap',
               'genre---christianrap', 'genre---rapcore', 'genre---rapfrancais', 'genre---singersongwriter'}
 TEXTS = ['vocals, singing voice', 'instrumental background music']
-THRESHOLD = 0.0554        # experiments/music/2_vocal_detection.ipynb 7장: MUSDB train Youden 임계값 (MuQ 텍스트)
+THRESHOLD = 0.0554        # experiments/music/2_vocal_detection/vocal_detection.ipynb 7장: MUSDB train Youden 임계값 (MuQ 텍스트)
 SR = 24000                # MuQ-MuLan 입력 샘플링 레이트
 SEG = 10.0                # 보컬 검출 창 길이 = stride (초). 재생용 구간 분할과는 무관
 # 데이터셋별 기본값: 곡 목록 TSV, 보컬 태그 필터용 TSV(None이면 곡 목록 TSV의 태그), 음원 확장자
@@ -115,8 +119,6 @@ def read_tracks(args):
 
 # MP3를 모델이 이해할 수 있는 데이터로 변환 (오디오 파형 -> 숫자 배열)
 def decode(path):
-    import static_ffmpeg
-    static_ffmpeg.add_paths()
     cmd = ['ffmpeg', '-v', 'error', '-i', str(path), '-map', '0:a:0', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-']
     return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).copy()
 
@@ -212,6 +214,8 @@ def main():
     if todo and args.rejudge:
         sys.exit(f'--rejudge인데 점수가 없는 곡이 {len(todo)}개 있습니다. --rejudge 없이 먼저 실행하세요.')
     if todo:
+        if shutil.which('ffmpeg') is None:
+            sys.exit('ffmpeg를 찾을 수 없습니다. docs/music_setup.md를 참고해 설치하세요 (macOS: brew install ffmpeg).')
         det = Detector(args.device)
         t_start = time.time()
         for i, r in enumerate(todo, 1):
